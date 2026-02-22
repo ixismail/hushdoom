@@ -6,6 +6,7 @@ import {
     EXTENSION_GITHUB_ISSUES_URL,
     EXTENSION_GITHUB_DISCUSSIONS_URL,
 } from "../constants/constants";
+import packageJson from "../../package.json";
 
 export default function About() {
     return (
@@ -24,7 +25,7 @@ export default function About() {
                 </h2>
 
                 <p className="text-xs text-neutral-400 mb-6">
-                    Version {chrome.runtime.getManifest().version}
+                    Version {chrome?.runtime?.getManifest()?.version || packageJson.version}
                 </p>
 
             </div>

@@ -1,6 +1,7 @@
 export const author = {
     name: "Muhammad Ismail",
     url: "https://themuhammadismail.com",
+    email: "hi@themuhammadismail.com",
 }
 
 
