@@ -3,7 +3,8 @@ import { LuBug, LuLightbulb, LuMessageCircle } from "react-icons/lu";
 import {
     EXTENSION_GITHUB_URL,
     EXTENSION_CHROME_WEB_STORE_URL,
-    EXTENSION_FIREFOX_ADD_ONS_URL,
+    EXTENSION_GITHUB_ISSUES_URL,
+    EXTENSION_GITHUB_DISCUSSIONS_URL,
 } from "../constants/constants";
 
 export default function About() {
@@ -23,7 +24,7 @@ export default function About() {
                 </h2>
 
                 <p className="text-xs text-neutral-400 mb-6">
-                    Version 1.0.0
+                    Version {chrome.runtime.getManifest().version}
                 </p>
 
             </div>
@@ -58,21 +59,21 @@ export default function About() {
 
                     <li>
                         Leave a review on the {" "}
-                        <a href={EXTENSION_FIREFOX_ADD_ONS_URL}
+                        <a href={EXTENSION_CHROME_WEB_STORE_URL}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-orange-400 hover:underline transition-colors"
                         >
                             Chrome Web Store
                         </a>
-                        {" "} or {" "}
-                        <a href={EXTENSION_CHROME_WEB_STORE_URL}
+                        {/* {" "} or {" "}
+                        <a href={EXTENSION_FIREFOX_ADD_ONS_URL}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-orange-400 hover:underline transition-colors"
                         >
                             Firefox Add-ons.
-                        </a>
+                        </a> */}
                     </li>
 
                     <li>Tell your friends about the extension.</li>
@@ -105,7 +106,15 @@ export default function About() {
                 </h3>
 
                 <p className="text-sm text-neutral-300">
-                    Submit or upvote suggestions for new sites on the GitHub discussions board.
+                    Submit or upvote suggestions for new sites on the
+                    {" "}
+                    <a href={EXTENSION_GITHUB_DISCUSSIONS_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-orange-400 hover:underline transition-colors"
+                    >
+                        GitHub Discussions
+                    </a>.
                 </p>
 
             </section>
@@ -123,7 +132,17 @@ export default function About() {
                 </h3>
 
                 <p className="text-sm text-neutral-300">
-                    If you have an idea, submit it (or upvote it if it already exists) on the GitHub Ideas discussion board. This is a spare-time project and I try to keep it simple, but I do read and consider everything.
+                    If you have an idea, submit it (or upvote it if it already exists) on the
+                    {" "}
+                    <a href={EXTENSION_GITHUB_DISCUSSIONS_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-orange-400 hover:underline transition-colors"
+                    >
+                        GitHub Ideas discussion board.
+                    </a>.
+                    {" "}
+                    This is a spare-time project and I try to keep it simple, but I do read and consider everything.
                 </p>
 
             </section>
@@ -141,12 +160,12 @@ export default function About() {
                 <p className="text-sm text-neutral-300">
                     Please report bugs as an issue on {" "}
 
-                    <a href={EXTENSION_GITHUB_URL}
+                    <a href={EXTENSION_GITHUB_ISSUES_URL}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-orange-400 hover:underline transition-colors"
                     >
-                        GitHub
+                        GitHub Issues
                     </a>.
                 </p>
 

@@ -6,10 +6,12 @@ export const author = {
 
 // EXTENSION LINK ATTRIBUTE AND OPTIONS URL
 export const EXTENSION_LINK_ATTR = "data-hushdoom-extension-link"
-export const EXTENSION_URL = "chrome-extension://ehaebfelefohknkndmdhofkppcmlcjib/index.html"
+export const EXTENSION_OPTIONS_PAGE_URL = "chrome-extension://mnpljnkeflkmmadgemagjlocjipefcii/index.html"
 export const EXTENSION_GITHUB_URL = "https://github.com/Ismail-047/hushdoom"
-export const EXTENSION_CHROME_WEB_STORE_URL = "https://chromewebstore.google.com/detail/hushdoom/ehaebfelefohknkndmdhofkppcmlcjib"
-export const EXTENSION_FIREFOX_ADD_ONS_URL = "https://addons.mozilla.org/en-US/firefox/addon/hushdoom/"
+export const EXTENSION_GITHUB_DISCUSSIONS_URL = "https://github.com/Ismail-047/hushdoom/discussions"
+export const EXTENSION_GITHUB_ISSUES_URL = "https://github.com/Ismail-047/hushdoom/issues"
+export const EXTENSION_CHROME_WEB_STORE_URL = "https://chromewebstore.google.com/detail/hushdoom-feeds-blocker/mnpljnkeflkmmadgemagjlocjipefcii"
+// export const EXTENSION_FIREFOX_ADD_ONS_URL = "https://addons.mozilla.org/en-US/firefox/addon/hushdoom/"
 
 // ENABLED PLATFORMS STORAGE KEY
 export const ENABLED_PLATFORMS_STORAGE_KEY = "hushdoom_enabled_platforms" // ARRAY OF STRINGS

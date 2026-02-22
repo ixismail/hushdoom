@@ -4,7 +4,7 @@ import {
    CUSTOM_QUOTES_STORAGE_KEY,
    SHOW_QUOTES_ON_BLOCKED_KEY,
    USE_BUILTIN_QUOTES_KEY,
-   EXTENSION_URL,
+   EXTENSION_OPTIONS_PAGE_URL,
 } from "../constants/constants";
 import { pickRandomQuote } from "../utils/pickRandomQuote";
 import { createElement } from "react";
@@ -68,7 +68,7 @@ function ExtensionLink() {
          }}
       >
          <a
-            href={EXTENSION_URL}
+            href={EXTENSION_OPTIONS_PAGE_URL}
             target="_blank"
             rel="noopener noreferrer"
             style={{
