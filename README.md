@@ -2,18 +2,24 @@
 
 **Silence the feeds. Reclaim your focus.**
 
-Hushdoom is a Chrome extension that helps you reclaim your focus by hiding the main feeds on social and entertainment sites. Choose which platforms to block, show optional motivational quotes on blocked pages, and add or import your own quotes—all without sending any data outside your browser.
+Hushdoom is a Chrome extension that helps you reclaim your focus by hiding the main feeds on social and entertainment sites. Choose which platforms to block, show optional motivational quotes on blocked pages, and add or import your own quotes, all without sending any data outside your browser.
+
+---
+
+## Get the extension
+
+- **[Chrome Web Store](https://chromewebstore.google.com/detail/hushdoom-feeds-blocker/mnpljnkeflkmmadgemagjlocjipefcii)** - Install Hushdoom in Chrome (or any Chromium-based browser).
 
 ---
 
 ## Features
 
-- **Block feeds on 13+ platforms** — Turn blocking on or off per site. When blocking is on, the main feed is hidden and replaced with an optional quote and a link to manage the extension.
-- **Choose your platforms** — YouTube, Instagram, X (Twitter), Facebook, LinkedIn, Threads, GitHub, TikTok, Snapchat, Pinterest, Reddit, Tumblr, Bluesky.
-- **Motivational quotes on blocked pages** — Show a random quote (built-in or your own) where the feed would be. You can turn this on or off.
-- **Custom quotes** — Add quotes manually, import from CSV (with a `text,author` header), use built-in quotes, or mix. All stored locally in Chrome.
-- **Snooze** — Temporarily disable blocking for all sites (e.g. 15 min, 1 hour, 3 hours) without changing your settings.
-- **Privacy-first** — Uses only Chrome’s `storage` permission. No analytics, no external servers; everything stays in your browser.
+- **Block feeds on 13+ platforms** - Turn blocking on or off per site. When blocking is on, the main feed is hidden and replaced with an optional quote and a link to manage the extension.
+
+- **Motivational quotes on blocked pages** - Show a random quote (built-in or your own) where the feed would be. You can turn this on or off.
+- **Custom quotes** - Add quotes manually, import from CSV (with a `text,author` header), use built-in quotes, or mix. All stored locally in Chrome.
+- **Snooze** - Temporarily disable blocking for all sites (e.g. 15 min, 1 hour, 3 hours) without changing your settings.
+- **Privacy-first** - Uses only Chrome’s `storage` permission. No analytics, no external servers; everything stays in your browser.
 
 ---
 
@@ -37,56 +43,13 @@ Hushdoom is a Chrome extension that helps you reclaim your focus by hiding the m
 
 ---
 
-## Installation
-
-### From source (development)
-
-1. **Clone the repo**
-   ```bash
-   git clone https://github.com/your-username/hushdoom.git
-   cd hushdoom
-   ```
-
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Build the extension**
-   ```bash
-   npm run build
-   ```
-
-4. **Load in Chrome**
-   - Open `chrome://extensions`
-   - Enable **Developer mode**
-   - Click **Load unpacked**
-   - Select the `dist` folder inside the project
-
-5. **Development with live reload**
-   ```bash
-   npm run dev
-   ```
-   Then load the `dist` folder as above; the extension will rebuild when you change code.
-
-### Scripts
-
-| Command      | Description                    |
-|-------------|--------------------------------|
-| `npm run dev`   | Start dev server and watch for changes |
-| `npm run build` | Build for production (output in `dist`) |
-| `npm run preview` | Preview production build (Vite)   |
-| `npm run lint`   | Run ESLint                     |
-
----
-
 ## Usage
 
-1. **Open the options page** — Click the extension icon and choose *Options*, or right‑click the icon → *Options*.
-2. **Sites** — Enable blocking for the platforms you want. The feed on those sites will be hidden when you visit them.
-3. **Quotes** — Toggle “Show quotes on blocked pages,” choose built-in or custom quotes, and add/import quotes as needed.
-4. **Snooze** — Use “Snooze All” to temporarily show feeds again for a set duration.
-5. On a **blocked page**, you’ll see the quote (if enabled) and a “Managed by Hushdoom — open extension” link.
+1. **Open the options page** - Click the extension icon and choose *Options*, or right‑click the icon → *Options*.
+2. **Sites** - Enable blocking for the platforms you want. The feed on those sites will be hidden when you visit them.
+3. **Quotes** - Toggle “Show quotes on blocked pages,” choose built-in or custom quotes, and add/import quotes as needed.
+4. **Snooze** - Use “Snooze All” to temporarily show feeds again for a set duration.
+5. On a **blocked page**, you’ll see the quote (if enabled) and a “Managed by Hushdoom - open extension” link.
 
 ---
 
@@ -99,53 +62,66 @@ hushdoom/
 ├── src/
 │   ├── main.jsx           # React entry
 │   ├── App.jsx            # Options page layout & tabs
+│   ├── background.js      # Extension background script
 │   ├── components/        # React components
+│   │   ├── About.jsx      # About tab
 │   │   ├── Sites.jsx      # Platform toggles
-│   │   ├── Snooze.jsx     # Snooze controls
 │   │   ├── Quotes.jsx     # Quote settings & modals
-│   │   ├── BlockedPageQoute.jsx  # Quote shown on blocked pages
-│   │   ├── ExtensionLink.jsx     # “Open extension” link on blocked pages
-│   │   └── ...
+│   │   ├── QuickSnooze.jsx # Quick snooze controls
+│   │   ├── BlockedPageContent.jsx  # Quote + open extension on blocked pages
+│   │   ├── PlatformCard.jsx
+│   │   ├── ToogleButton.jsx
+│   │   ├── SnoozeButton.jsx
+│   │   ├── Header.jsx
+│   │   ├── Navigation.jsx
+│   │   ├── Footer.jsx
+│   │   ├── AllQuotesModal.jsx
+│   │   └── AddNewQuoteModal.jsx
 │   ├── scripts/
 │   │   └── script.js      # Content script (injected on matched sites)
-│   ├── zustand/           # State stores (sites, quotes, snooze, etc.)
-│   ├── constants/         # Platforms, feed selectors, snooze durations
-│   └── data/
-│       └── quotes.js      # Built-in quotes
-├── dist/                  # Built extension (after npm run build)
+│   ├── zustand/           # State stores (sites.store, quotes.store, snooze.store, hushdoom.store)
+│   ├── constants/         # constants.js, plateforms.js, tabs.js, snoozeDurations.js, quotes.js
+│   └── utils/             # pickRandomQuote.js, formatRemainingSnooze.js
 └── package.json
 ```
+
+### Development scripts
+
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Start dev server and watch for changes |
+| `npm run build` | Build for production (output in `dist`) |
+| `npm run preview` | Preview production build (Vite) |
 
 ---
 
 ## Tech stack
 
-- **React 19** — UI for the options page
-- **Vite 7** — Build tooling
-- **Tailwind CSS 4** — Styling
-- **Zustand** — State management (sites, quotes, snooze)
-- **@crxjs/vite-plugin** — Build Chrome extension from Vite
-- **Lucide React** — Icons
+- **React 19** - UI for the options page
+- **Vite 7** - Build tooling
+- **Tailwind CSS 4** - Styling
+- **Zustand** - State management (sites, quotes, snooze)
+- **@crxjs/vite-plugin** - Build Chrome extension from Vite
+- **React Icons** - Icons
 
 ---
 
 ## Contributing
 
-- **Bugs** — Open an [issue](https://github.com/your-username/hushdoom/issues).
-- **New site** — Suggest or upvote in [GitHub Discussions](https://github.com/your-username/hushdoom/discussions).
-- **Feature ideas** — Share or upvote in the Ideas discussion board.
-- **Code** — PRs welcome for bug fixes and small improvements.
+- **Bugs** - Open an [issue](https://github.com/Ismail-047/hushdoom/issues).
+- **New site** - Suggest or upvote in [GitHub Discussions](https://github.com/Ismail-047/hushdoom/discussions).
+- **Feature ideas** - Share or upvote in the [Ideas discussion board](https://github.com/Ismail-047/hushdoom/discussions).
+- **Code** - PRs welcome for bug fixes and small improvements. Clone the [repo](https://github.com/Ismail-047/hushdoom), run `npm install` and `npm run build`, then load the `dist` folder in Chrome via **Developer mode** → **Load unpacked**.
 
 ---
 
 ## Support the project
 
-- Leave a review on the Chrome Web Store (when published).
+- Leave a review on the [Chrome Web Store](https://chromewebstore.google.com/detail/hushdoom-feeds-blocker/mnpljnkeflkmmadgemagjlocjipefcii).
 - Tell others who might benefit.
-- [Buy me a coffee](https://buymeacoffee.com).
 
 ---
 
 ## License
 
-[Add your license here, e.g. MIT]
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
