@@ -18,6 +18,7 @@
     "test:watch": "vitest",
     "test:e2e": "node scripts/build.mjs chrome && playwright test --project=features --project=timing",
     "test:edge": "node scripts/build.mjs edge && playwright test --project=edge",
+    "test:firefox": "node scripts/build.mjs firefox && playwright test --project=firefox",
     "test:live": "node scripts/build.mjs chrome && playwright test --project=live",
     "test:live:login": "node e2e/live/saveLogin.mjs"
   },

@@ -1,4 +1,4 @@
-# ON EVERY PUSH AND PULL REQUEST: UNIT TESTS, BUILD, AND THE FEATURE TESTS IN CHROMIUM
+# ON EVERY PUSH AND PULL REQUEST: UNIT TESTS, THEN EACH BROWSER'S BUILD WITH THE FEATURE TESTS
 name: CI
 
 on:
@@ -10,9 +10,9 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  unit:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
@@ -26,17 +26,49 @@ jobs:
       - name: Unit and component tests
         run: npm test
 
-      - name: Install Chromium for Playwright
-        run: npx playwright install --with-deps chromium
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: chrome
+            playwright: chromium
+            script: test:e2e
+          - browser: edge
+            playwright: msedge
+            script: test:edge
+          - browser: firefox
+            playwright: firefox
+            script: test:firefox
+    name: e2e (${{ matrix.browser }})
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install the browser for Playwright
+        run: npx playwright install --with-deps ${{ matrix.playwright }}
 
       - name: Build and run the feature tests
-        run: npm run test:e2e
+        run: npm run ${{ matrix.script }}
+
+      # THE SAME CHECKS addons.mozilla.org RUNS ON UPLOAD
+      - name: Lint the Firefox add-on
+        if: matrix.browser == 'firefox'
+        run: npx web-ext lint --source-dir dist/firefox
 
       - name: Upload the Playwright report
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.browser }}
           path: |
             playwright-report
             test-results
