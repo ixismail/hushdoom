@@ -47,11 +47,9 @@ function checkAndHide() {
       )
 
       const feedSelector = FEED_SELECTORS[platformId]
-      console.log("Hushdoom: Feed Selector =>", feedSelector)
       if (!feedSelector) return
 
       const feed = document.querySelector(feedSelector)
-      console.log("Hushdoom: Feed =>", feed)
       if (!feed) return
 
       const isEnabled = enabledPlatforms.includes(platformId) && !isSnoozed
