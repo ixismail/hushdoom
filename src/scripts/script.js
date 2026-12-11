@@ -1,4 +1,4 @@
-import { FEED_SELECTORS, HOST_TO_ID, isFeedPage } from "../constants/feeds"
+import { FEED_SELECTORS, HOST_TO_ID, SHORT_VIDEO_SELECTORS, getShortsRedirect, isFeedPage } from "../constants/feeds"
 import { isPageDark } from "../utils/pageTheme"
 import { isWithinSchedule, msUntilScheduleChange } from "../utils/schedule"
 
@@ -11,6 +11,7 @@ import {
    ENABLED_PLATFORMS_STORAGE_KEY,
    SNOOZED_PLATFORMS_STORAGE_KEY,
    SCHEDULE_STORAGE_KEY,
+   HIDE_SHORT_VIDEOS_STORAGE_KEY,
 } from "../constants/constants"
 
 // THE CONTENT SCRIPT IS EVENT-DRIVEN INSTEAD OF POLLING:
@@ -22,6 +23,7 @@ import {
 
 const HIDDEN_FEED_ATTR = "data-hushdoom-hidden-feed"
 const EARLY_HIDE_STYLE_ATTR = "data-hushdoom-early-hide"
+const SHORT_VIDEOS_STYLE_ATTR = "data-hushdoom-short-videos"
 
 const platformId = HOST_TO_ID[window.location.hostname]
 const feedSelector = platformId ? FEED_SELECTORS[platformId] : null
@@ -29,6 +31,8 @@ const feedSelector = platformId ? FEED_SELECTORS[platformId] : null
 let enabledPlatforms = []
 let snoozedPlatforms = []
 let schedule = null // null = NO SCHEDULE: HIDE AT ALL TIMES
+let hideShortVideos = false
+let redirecting = false
 let isHidingFeed = false
 
 let observer = null
@@ -135,6 +139,26 @@ function showFeed() {
    if (link) link.style.display = "none"
 }
 
+// "ALSO HIDE SHORTS AND REELS": ONE CSS RULE PER SELECTOR (SO ONE UNSUPPORTED SELECTOR
+// CAN'T INVALIDATE THE OTHERS), APPLIED ON EVERY PAGE OF THE SITE
+function setShortVideosHidden(hidden) {
+   const selectors = SHORT_VIDEO_SELECTORS[platformId]
+   const existing = document.querySelector(`style[${SHORT_VIDEOS_STYLE_ATTR}]`)
+
+   if (!hidden || !selectors) {
+      existing?.remove()
+      return
+   }
+   if (existing) return
+
+   const root = document.head || document.documentElement
+   if (!root) return
+   const style = document.createElement("style")
+   style.setAttribute(SHORT_VIDEOS_STYLE_ATTR, "")
+   style.textContent = selectors.map((selector) => `${selector} { display: none !important; }`).join("\n")
+   root.appendChild(style)
+}
+
 // HIDE OR SHOW THE FEED BASED ON THE CACHED SETTINGS AND THE CURRENT PAGE (NO STORAGE READS)
 function applyBlocking() {
    if (!isExtensionAlive()) return stop()
@@ -145,6 +169,19 @@ function applyBlocking() {
    // RELOADING, AND THE DOM CHANGES ARE HOW WE NOTICE THE USER NAVIGATED TO OR FROM THE FEED
    if (active) startObserving()
    else stopObserving()
+
+   const hideShorts = active && hideShortVideos
+   setShortVideosHidden(hideShorts)
+
+   // OPEN YOUTUBE SHORTS IN THE NORMAL PLAYER INSTEAD OF THE ENDLESS SHORTS SCROLLER
+   const shortsRedirect = hideShorts ? getShortsRedirect(platformId, window.location.pathname) : null
+   if (shortsRedirect) {
+      if (!redirecting) {
+         redirecting = true
+         window.location.replace(shortsRedirect)
+      }
+      return
+   }
 
    if (active && isFeedPage(platformId, window.location.pathname)) {
       if (hideFeed()) clearFeedNotFound()
@@ -298,6 +335,9 @@ function updateSettings(result) {
    if ("snoozed" in result) {
       snoozedPlatforms = Array.isArray(result.snoozed) ? result.snoozed : []
    }
+   if ("hideShortVideos" in result) {
+      hideShortVideos = result.hideShortVideos === true
+   }
    if ("schedule" in result) {
       schedule = result.schedule ?? null
       scheduleNextScheduleCheck()
@@ -319,6 +359,9 @@ function handleStorageChange(changes, areaName) {
    }
    if (SCHEDULE_STORAGE_KEY in changes) {
       update.schedule = changes[SCHEDULE_STORAGE_KEY].newValue
+   }
+   if (HIDE_SHORT_VIDEOS_STORAGE_KEY in changes) {
+      update.hideShortVideos = changes[HIDE_SHORT_VIDEOS_STORAGE_KEY].newValue
    }
    if (Object.keys(update).length > 0) updateSettings(update)
 }
@@ -364,12 +407,13 @@ function start() {
    window.addEventListener("popstate", applyBlocking)
    document.addEventListener("visibilitychange", handleVisibilityChange)
 
-   chrome.storage.local.get([ENABLED_PLATFORMS_STORAGE_KEY, SNOOZED_PLATFORMS_STORAGE_KEY, SCHEDULE_STORAGE_KEY], (result) => {
+   chrome.storage.local.get([ENABLED_PLATFORMS_STORAGE_KEY, SNOOZED_PLATFORMS_STORAGE_KEY, SCHEDULE_STORAGE_KEY, HIDE_SHORT_VIDEOS_STORAGE_KEY], (result) => {
       if (!isExtensionAlive()) return stop()
       updateSettings({
          enabled: result[ENABLED_PLATFORMS_STORAGE_KEY],
          snoozed: result[SNOOZED_PLATFORMS_STORAGE_KEY],
          schedule: result[SCHEDULE_STORAGE_KEY],
+         hideShortVideos: result[HIDE_SHORT_VIDEOS_STORAGE_KEY],
       })
    })
 }

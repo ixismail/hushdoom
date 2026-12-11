@@ -100,3 +100,38 @@ export function isFeedPage(platformId, pathname) {
    const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") || "/" : pathname
    return patterns.some((pattern) => pattern.test(path))
 }
+
+// SHORT-FORM VIDEO SECTIONS (YOUTUBE SHORTS, INSTAGRAM AND FACEBOOK REELS), HIDDEN ON EVERY PAGE
+// OF THE SITE WHEN "ALSO HIDE SHORTS AND REELS" IS ON. MOST RULES MATCH LINK ADDRESSES
+// (e.g. /shorts/), WHICH DON'T CHANGE WITH THE INTERFACE LANGUAGE.
+export const SHORT_VIDEO_SELECTORS = {
+   youtube: [
+      "ytd-reel-shelf-renderer", // SHORTS SHELF IN SEARCH, VIDEO SIDEBAR, CHANNEL HOME
+      "ytd-rich-shelf-renderer[is-shorts]", // SHORTS SHELF ON HOME AND SUBSCRIPTIONS
+      "ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts])",
+      "grid-shelf-view-model:has(a[href^='/shorts/'])",
+      "ytd-video-renderer:has(a[href^='/shorts/'])", // SINGLE SHORTS IN SEARCH RESULTS
+      "ytd-rich-item-renderer:has(a[href^='/shorts/'])", // SHORTS IN GRIDS
+      "ytd-grid-video-renderer:has(a[href^='/shorts/'])",
+      "ytd-compact-video-renderer:has(a[href^='/shorts/'])", // SHORTS IN THE VIDEO SIDEBAR
+      "ytd-guide-entry-renderer:has(a[href^='/shorts'])", // "SHORTS" IN THE LEFT MENU
+      "ytd-guide-entry-renderer:has(a[title='Shorts'])",
+      "ytd-mini-guide-entry-renderer:has(a[href^='/shorts'])",
+      "ytd-mini-guide-entry-renderer[aria-label='Shorts']",
+      "yt-tab-shape[tab-title='Shorts']", // "SHORTS" TAB ON CHANNEL PAGES
+   ],
+   instagram: [
+      "a[href='/reels/']", // "REELS" IN THE MAIN MENU
+   ],
+   facebook: [
+      "a[href='/reel/']", // "REELS" IN THE MENUS
+      "a[href='https://www.facebook.com/reel/']",
+   ],
+}
+
+// YOUTUBE SHORTS PLAYER (AN ENDLESS SCROLL) -> THE SAME VIDEO IN THE NORMAL PLAYER
+export function getShortsRedirect(platformId, pathname) {
+   if (platformId !== "youtube") return null
+   const match = /^\/shorts\/([\w-]+)/.exec(pathname)
+   return match ? `/watch?v=${match[1]}` : null
+}

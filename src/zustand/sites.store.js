@@ -1,6 +1,6 @@
 import { create } from "zustand"
 import { PLATFORMS } from "../constants/plateforms";
-import { ENABLED_PLATFORMS_STORAGE_KEY } from "../constants/constants";
+import { ENABLED_PLATFORMS_STORAGE_KEY, HIDE_SHORT_VIDEOS_STORAGE_KEY } from "../constants/constants";
 import { useSnoozeStore } from "./snooze.store";
 
 export const useSitesStore = create((set, get) => ({
@@ -46,14 +46,28 @@ export const useSitesStore = create((set, get) => ({
       }
    },
 
-   // LOAD ENABLED PLATFORMS FROM THE BROWSER LOCAL STORAGE
+   // ALSO HIDE SHORTS AND REELS ON THE SITES THAT ARE SWITCHED ON
+   hideShortVideos: false,
+   toggleHideShortVideos: () => {
+      const hideShortVideos = !get().hideShortVideos;
+      set({ hideShortVideos });
+      if (typeof chrome !== "undefined" && chrome.storage?.local) {
+         chrome.storage.local.set({ [HIDE_SHORT_VIDEOS_STORAGE_KEY]: hideShortVideos });
+      }
+   },
+
+   // LOAD ENABLED PLATFORMS (AND THE SHORTS/REELS SETTING) FROM THE BROWSER LOCAL STORAGE
    loadEnabledPlatforms: async () => {
       if (typeof chrome !== "undefined" && chrome.storage?.local) {
 
          const result = await chrome.storage.local.get([
-            ENABLED_PLATFORMS_STORAGE_KEY
+            ENABLED_PLATFORMS_STORAGE_KEY,
+            HIDE_SHORT_VIDEOS_STORAGE_KEY,
          ]);
-         set({ enabledPlatforms: result[ENABLED_PLATFORMS_STORAGE_KEY] || [] });
+         set({
+            enabledPlatforms: result[ENABLED_PLATFORMS_STORAGE_KEY] || [],
+            hideShortVideos: result[HIDE_SHORT_VIDEOS_STORAGE_KEY] === true,
+         });
       }
    },
 
