@@ -1,9 +1,11 @@
 import { FEED_SELECTORS, HOST_TO_ID, isFeedPage } from "../constants/feeds"
+import { isPageDark } from "../utils/pageTheme"
 
 // REACT AND THE QUOTE CARD ARE IMPORTED LAZILY (SEE mountCard) SO THIS SCRIPT CAN START
 // AT document_start WITHOUT WAITING FOR THE REACT BUNDLE TO LOAD
 import {
    EXTENSION_LINK_ATTR,
+   EXTENSION_GITHUB_ISSUES_URL,
    ENABLED_PLATFORMS_STORAGE_KEY,
    SNOOZED_PLATFORMS_STORAGE_KEY,
 } from "../constants/constants"
@@ -28,6 +30,13 @@ let isHidingFeed = false
 let observer = null
 let snoozeTimer = null
 let frameRequested = false
+
+// "FEED NOT FOUND" NOTICE: SHOWN WHEN THE SELECTOR STILL MATCHES NOTHING SOME TIME AFTER
+// REACHING A FEED PAGE, USUALLY BECAUSE THE SITE CHANGED ITS PAGE STRUCTURE
+const FEED_NOT_FOUND_ID = "hushdoom-feed-not-found"
+const FEED_NOT_FOUND_DELAY_MS = 8000
+let feedNotFoundTimer = null
+let feedNotFoundDismissed = false
 
 const isExtensionAlive = () => !!chrome.runtime?.id
 
@@ -91,9 +100,10 @@ function isSiteActive() {
    return enabledPlatforms.includes(platformId) && getSnoozeEnd() === 0
 }
 
+// RETURNS TRUE IF THE FEED WAS FOUND
 function hideFeed() {
    const feed = document.querySelector(feedSelector)
-   if (!feed) return
+   if (!feed) return false
 
    // MARK WHAT WE HIDE, SO ONLY THAT IS RESTORED LATER
    if (!feed.hasAttribute(HIDDEN_FEED_ATTR)) feed.setAttribute(HIDDEN_FEED_ATTR, "")
@@ -103,6 +113,7 @@ function hideFeed() {
 
    const link = getOrCreateExtensionLink(feed)
    if (link.style.display !== "") link.style.display = ""
+   return true
 }
 
 function showFeed() {
@@ -130,8 +141,94 @@ function applyBlocking() {
    if (active) startObserving()
    else stopObserving()
 
-   if (active && isFeedPage(platformId, window.location.pathname)) hideFeed()
-   else showFeed()
+   if (active && isFeedPage(platformId, window.location.pathname)) {
+      if (hideFeed()) clearFeedNotFound()
+      else scheduleFeedNotFoundCheck()
+   } else {
+      showFeed()
+      clearFeedNotFound()
+   }
+}
+
+// ---- "FEED NOT FOUND" NOTICE ----
+// NOTHING IS SENT ANYWHERE: THE LINK OPENS A PRE-FILLED GITHUB ISSUE THAT THE USER CAN EDIT OR CLOSE
+
+function scheduleFeedNotFoundCheck() {
+   if (feedNotFoundTimer || feedNotFoundDismissed || document.getElementById(FEED_NOT_FOUND_ID)) return
+   feedNotFoundTimer = setTimeout(() => {
+      feedNotFoundTimer = null
+      const stillMissing = isSiteActive()
+         && isFeedPage(platformId, window.location.pathname)
+         && !document.querySelector(feedSelector)
+      if (stillMissing && isExtensionAlive()) showFeedNotFound()
+   }, FEED_NOT_FOUND_DELAY_MS)
+}
+
+function clearFeedNotFound() {
+   clearTimeout(feedNotFoundTimer)
+   feedNotFoundTimer = null
+   document.getElementById(FEED_NOT_FOUND_ID)?.remove()
+}
+
+function buildReportUrl() {
+   const version = chrome.runtime.getManifest?.().version ?? "unknown"
+   const title = `Feed not found on ${window.location.hostname}`
+   const body = [
+      "Hushdoom couldn't find the feed on this page.",
+      "",
+      `- Site: ${window.location.hostname}`,
+      `- Page: ${window.location.pathname}`,
+      `- Feed selector: \`${feedSelector}\``,
+      `- Hushdoom version: ${version}`,
+      "",
+      "Anything else you noticed (for example, are you signed in?):",
+      "",
+   ].join("\n")
+   return `${EXTENSION_GITHUB_ISSUES_URL}/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`
+}
+
+function showFeedNotFound() {
+   if (document.getElementById(FEED_NOT_FOUND_ID)) return
+   const parent = document.body || document.documentElement
+   if (!parent) return
+
+   const dark = isPageDark(parent)
+   const colors = dark
+      ? { bg: "#18181b", text: "#fafafa", muted: "#a1a1aa", border: "#3f3f46", link: "#fb923c" }
+      : { bg: "#ffffff", text: "#171717", muted: "#525252", border: "#d4d4d4", link: "#c2410c" }
+
+   // A SHADOW ROOT KEEPS THE SITE'S CSS FROM RESTYLING THE NOTICE
+   const host = document.createElement("div")
+   host.id = FEED_NOT_FOUND_ID
+   const shadow = host.attachShadow({ mode: "open" })
+   shadow.innerHTML = `
+      <style>
+         .box { position: fixed; right: 16px; bottom: 16px; z-index: 2147483647; max-width: 300px;
+            padding: 12px 36px 12px 14px; border-radius: 12px; border: 1px solid ${colors.border};
+            background: ${colors.bg}; color: ${colors.text}; box-shadow: 0 4px 16px rgba(0,0,0,.2);
+            font: 13px/1.45 system-ui, -apple-system, sans-serif; }
+         .name { font-weight: 600; }
+         .msg { color: ${colors.muted}; margin: 2px 0 6px; }
+         a { color: ${colors.link}; font-weight: 600; text-decoration: none; }
+         a:hover { text-decoration: underline; }
+         button { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border: 0;
+            border-radius: 6px; background: transparent; color: ${colors.muted}; font-size: 16px; cursor: pointer; }
+         button:hover { color: ${colors.text}; }
+      </style>
+      <div class="box" role="status">
+         <div class="name">Hushdoom</div>
+         <div class="msg">Couldn't find the feed on this page. The site may have changed.</div>
+         <a target="_blank" rel="noopener noreferrer">Feed not found, report it</a>
+         <button type="button" aria-label="Dismiss">&times;</button>
+      </div>`
+
+   shadow.querySelector("a").href = buildReportUrl()
+   shadow.querySelector("button").addEventListener("click", () => {
+      feedNotFoundDismissed = true // DON'T SHOW IT AGAIN UNTIL THE PAGE IS RELOADED
+      host.remove()
+   })
+
+   parent.appendChild(host)
 }
 
 // BATCH MANY DOM CHANGES INTO AT MOST ONE CHECK PER FRAME, BEFORE THE PAGE PAINTS
@@ -204,6 +301,7 @@ function handleVisibilityChange() {
 // AFTER AN EXTENSION UPDATE THIS SCRIPT IS ORPHANED: REMOVE EVERY LISTENER AND TIMER
 function stop() {
    stopObserving()
+   clearFeedNotFound()
    clearTimeout(snoozeTimer)
    snoozeTimer = null
    window.removeEventListener("popstate", applyBlocking)
