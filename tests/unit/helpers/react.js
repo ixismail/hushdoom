@@ -37,3 +37,7 @@ export async function type(element, value) {
 
 export const byText = (text, root = document.body, selector = "*") =>
    [...root.querySelectorAll(selector)].find((el) => el.textContent.trim() === text && [...el.children].every((c) => c.textContent.trim() !== text))
+
+// A BUTTON BY ITS VISIBLE TEXT (IGNORING ICONS AND WRAPPING SPANS)
+export const button = (text, root = document.body) =>
+   [...root.querySelectorAll("button")].find((b) => b.textContent.trim() === text)
