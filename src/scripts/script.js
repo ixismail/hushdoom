@@ -257,32 +257,38 @@ function showFeedNotFound() {
    const host = document.createElement("div")
    host.id = FEED_NOT_FOUND_ID
    const shadow = host.attachShadow({ mode: "open" })
-   shadow.innerHTML = `
-      <style>
-         .box { position: fixed; right: 16px; bottom: 16px; z-index: 2147483647; max-width: 300px;
-            padding: 12px 36px 12px 14px; border-radius: 12px; border: 1px solid ${colors.border};
-            background: ${colors.bg}; color: ${colors.text}; box-shadow: 0 4px 16px rgba(0,0,0,.2);
-            font: 13px/1.45 system-ui, -apple-system, sans-serif; }
-         .name { font-weight: 600; }
-         .msg { color: ${colors.muted}; margin: 2px 0 6px; }
-         a { color: ${colors.link}; font-weight: 600; text-decoration: none; }
-         a:hover { text-decoration: underline; }
-         button { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border: 0;
-            border-radius: 6px; background: transparent; color: ${colors.muted}; font-size: 16px; cursor: pointer; }
-         button:hover { color: ${colors.text}; }
-      </style>
-      <div class="box" role="status">
-         <div class="name">Hushdoom</div>
-         <div class="msg">Couldn't find the feed on this page. The site may have changed.</div>
-         <a target="_blank" rel="noopener noreferrer">Feed not found, report it</a>
-         <button type="button" aria-label="Dismiss">&times;</button>
-      </div>`
+   // BUILT WITH DOM CALLS RATHER THAN innerHTML, WHICH FIREFOX ADD-ON REVIEW FLAGS
+   const style = document.createElement("style")
+   style.textContent = `
+      .box { position: fixed; right: 16px; bottom: 16px; z-index: 2147483647; max-width: 300px;
+         padding: 12px 36px 12px 14px; border-radius: 12px; border: 1px solid ${colors.border};
+         background: ${colors.bg}; color: ${colors.text}; box-shadow: 0 4px 16px rgba(0,0,0,.2);
+         font: 13px/1.45 system-ui, -apple-system, sans-serif; }
+      .name { font-weight: 600; }
+      .msg { color: ${colors.muted}; margin: 2px 0 6px; }
+      a { color: ${colors.link}; font-weight: 600; text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      button { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border: 0;
+         border-radius: 6px; background: transparent; color: ${colors.muted}; font-size: 16px; cursor: pointer; }
+      button:hover { color: ${colors.text}; }`
 
-   shadow.querySelector("a").href = buildReportUrl()
-   shadow.querySelector("button").addEventListener("click", () => {
+   const element = (tag, props = {}) => Object.assign(document.createElement(tag), props)
+   const box = element("div", { className: "box" })
+   box.setAttribute("role", "status")
+   const link = element("a", { target: "_blank", rel: "noopener noreferrer", href: buildReportUrl(), textContent: "Feed not found, report it" })
+   const dismiss = element("button", { type: "button", textContent: "\u00d7" })
+   dismiss.setAttribute("aria-label", "Dismiss")
+   dismiss.addEventListener("click", () => {
       feedNotFoundDismissed = true // DON'T SHOW IT AGAIN UNTIL THE PAGE IS RELOADED
       host.remove()
    })
+   box.append(
+      element("div", { className: "name", textContent: "Hushdoom" }),
+      element("div", { className: "msg", textContent: "Couldn't find the feed on this page. The site may have changed." }),
+      link,
+      dismiss,
+   )
+   shadow.append(style, box)
 
    parent.appendChild(host)
 }
