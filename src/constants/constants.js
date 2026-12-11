@@ -19,6 +19,8 @@ export const ENABLED_PLATFORMS_STORAGE_KEY = "hushdoom_enabled_platforms" // ARR
 export const SNOOZED_PLATFORMS_STORAGE_KEY = "hushdoom_snoozed_platforms" // ARRAY OF OBJECTS: { platformId: string, until: number }
 
 // QUOTES STORAGE KEYS
-export const CUSTOM_QUOTES_STORAGE_KEY = "hushdoom_custom_quotes" // ARRAY OF OBJECTS: { text: string, author: string }
+export const CUSTOM_QUOTES_STORAGE_KEY = "hushdoom_custom_quotes" // OLD FORMAT, ONLY READ FOR MIGRATION: ARRAY OF OBJECTS: { text: string, author: string }
+export const CUSTOM_QUOTES_CHUNK_COUNT_KEY = "hushdoom_custom_quotes_count" // NUMBER OF CHUNKS
+export const CUSTOM_QUOTES_CHUNK_KEY_PREFIX = "hushdoom_custom_quotes_" // + INDEX, EACH AN ARRAY OF { text, author }
 export const USE_BUILTIN_QUOTES_KEY = "hushdoom_use_builtin_quotes" // BOOLEAN
 export const SHOW_QUOTES_ON_BLOCKED_KEY = "hushdoom_show_quotes_on_blocked" // BOOLEAN

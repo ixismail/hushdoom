@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { BUILT_IN_QUOTES } from "../constants/quotes";
+import { loadCustomQuotes } from "../utils/customQuotesStorage";
 import {
-   CUSTOM_QUOTES_STORAGE_KEY,
    SHOW_QUOTES_ON_BLOCKED_KEY,
    USE_BUILTIN_QUOTES_KEY,
    OPEN_OPTIONS_PAGE_MESSAGE,
@@ -20,14 +20,10 @@ export default function BlockedPageContent() {
       async function getCustomQuotes() {
          if (!chrome.storage?.local) return // IF THE BROWSER STORAGE IS NOT AVAILABLE, RETURN
 
-         const resultSync = await chrome.storage.sync.get([
-            CUSTOM_QUOTES_STORAGE_KEY,
-         ])
-         const customQuotes = resultSync[CUSTOM_QUOTES_STORAGE_KEY] || [];
+         const customQuotes = await loadCustomQuotes();
 
-         chrome.storage.local.get( // GET THE CUSTOM QUOTES, AND QUOTES RELATED SETTINGS FROM THE BROWSER STORAGE
+         chrome.storage.local.get( // GET THE QUOTES RELATED SETTINGS FROM THE BROWSER STORAGE
             [
-               CUSTOM_QUOTES_STORAGE_KEY,
                SHOW_QUOTES_ON_BLOCKED_KEY,
                USE_BUILTIN_QUOTES_KEY,
             ],
