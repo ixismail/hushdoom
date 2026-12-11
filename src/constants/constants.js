@@ -9,6 +9,7 @@ export const author = {
 export const EXTENSION_LINK_ATTR = "data-hushdoom-extension-link"
 export const OPEN_OPTIONS_PAGE_MESSAGE = "hushdoom_open_options_page"
 export const TOGGLE_SITE_COMMAND = "toggle-current-site" // KEYBOARD SHORTCUT NAME (manifest.json "commands")
+export const FEED_HIDDEN_MESSAGE = "hushdoom_feed_hidden" // CONTENT SCRIPT -> SERVICE WORKER: COUNT ONE HIDDEN FEED
 export const GET_PAGE_INFO_MESSAGE = "hushdoom_get_page_info" // POPUP -> CONTENT SCRIPT: WHICH PLATFORM IS THIS TAB ON?
 export const EXTENSION_GITHUB_URL = "https://github.com/Ismail-047/hushdoom"
 export const EXTENSION_GITHUB_DISCUSSIONS_URL = "https://github.com/Ismail-047/hushdoom/discussions"
@@ -21,6 +22,7 @@ export const ENABLED_PLATFORMS_STORAGE_KEY = "hushdoom_enabled_platforms" // ARR
 export const SNOOZED_PLATFORMS_STORAGE_KEY = "hushdoom_snoozed_platforms" // ARRAY OF OBJECTS: { platformId: string, until: number }
 export const HIDE_SHORT_VIDEOS_STORAGE_KEY = "hushdoom_hide_short_videos" // BOOLEAN: ALSO HIDE SHORTS AND REELS
 export const PAUSE_BEFORE_SNOOZE_STORAGE_KEY = "hushdoom_pause_before_snooze" // BOOLEAN, DEFAULT TRUE
+export const STATS_STORAGE_KEY = "hushdoom_stats" // OBJECT: { days: { "YYYY-MM-DD": { platformId: count } } } (LOCAL ONLY)
 export const SCHEDULE_STORAGE_KEY = "hushdoom_schedule" // OBJECT: { enabled, days, start, end } (SEE utils/schedule.js)
 
 // QUOTES STORAGE KEYS

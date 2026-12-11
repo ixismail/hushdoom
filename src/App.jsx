@@ -19,11 +19,13 @@ import {
     SNOOZED_PLATFORMS_STORAGE_KEY,
     SCHEDULE_STORAGE_KEY,
     PAUSE_BEFORE_SNOOZE_STORAGE_KEY,
+    STATS_STORAGE_KEY,
 } from "./constants/constants";
 import { useQuotesStore } from "./zustand/quotes.store";
 import { useSnoozeStore } from "./zustand/snooze.store";
 import { useScheduleStore } from "./zustand/schedule.store";
 import { useSnoozeGateStore } from "./zustand/snoozeGate.store";
+import { useStatsStore } from "./zustand/stats.store";
 import { useHushdoomStore } from "./zustand/hushdoom.store";
 
 export default function App() {
@@ -31,6 +33,7 @@ export default function App() {
     const { loadSnoozedPlatforms } = useSnoozeStore();
     const { loadSchedule } = useScheduleStore();
     const { loadPauseBeforeSnooze } = useSnoozeGateStore();
+    const { loadStats } = useStatsStore();
     const { loadCustomQuotesAndSettings } = useQuotesStore();
     const { activeTab, setTotalSitesEnabled } = useHushdoomStore();
     const { enabledPlatforms, loadEnabledPlatforms } = useSitesStore();
@@ -49,7 +52,8 @@ export default function App() {
     useEffect(() => {
         loadSchedule();
         loadPauseBeforeSnooze();
-    }, [loadSchedule, loadPauseBeforeSnooze]);
+        loadStats();
+    }, [loadSchedule, loadPauseBeforeSnooze, loadStats]);
 
     // LOAD CUSTOM QUOTES AND QUOTES RELATED SETTINGS FROM THE BROWSER STORAGE ON APP LOAD
     useEffect(() => {
@@ -66,10 +70,11 @@ export default function App() {
             if (keys.includes(SNOOZED_PLATFORMS_STORAGE_KEY)) loadSnoozedPlatforms();
             if (keys.includes(SCHEDULE_STORAGE_KEY)) loadSchedule();
             if (keys.includes(PAUSE_BEFORE_SNOOZE_STORAGE_KEY)) loadPauseBeforeSnooze();
+            if (keys.includes(STATS_STORAGE_KEY)) loadStats();
         };
         chrome.storage.onChanged.addListener(reload);
         return () => chrome.storage.onChanged.removeListener(reload);
-    }, [loadEnabledPlatforms, loadSnoozedPlatforms, loadSchedule, loadPauseBeforeSnooze]);
+    }, [loadEnabledPlatforms, loadSnoozedPlatforms, loadSchedule, loadPauseBeforeSnooze, loadStats]);
 
     // UPDATE THE TOTAL SITES ENABLED COUNT IN THE HEADER
     useEffect(() => {

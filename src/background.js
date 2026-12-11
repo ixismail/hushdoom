@@ -4,7 +4,10 @@ import {
    TOGGLE_SITE_COMMAND,
    ENABLED_PLATFORMS_STORAGE_KEY,
    SNOOZED_PLATFORMS_STORAGE_KEY,
+   FEED_HIDDEN_MESSAGE,
+   STATS_STORAGE_KEY,
 } from "./constants/constants";
+import { addBlockedFeed } from "./utils/stats";
 
 // THE TOOLBAR ICON OPENS THE POPUP (popup.html), WHICH LINKS TO THE OPTIONS PAGE
 
@@ -14,7 +17,22 @@ chrome.runtime.onMessage.addListener((message) => {
    if (message?.type === OPEN_OPTIONS_PAGE_MESSAGE) {
       chrome.runtime.openOptionsPage();
    }
+   if (message?.type === FEED_HIDDEN_MESSAGE && typeof message.platformId === "string") {
+      countHiddenFeed(message.platformId);
+   }
 });
+
+// TIME-SAVED COUNTER: ONLY THE SERVICE WORKER WRITES IT, ONE UPDATE AT A TIME, SO TABS
+// HIDING FEEDS AT THE SAME MOMENT CAN'T OVERWRITE EACH OTHER'S COUNTS. STORED ON THIS DEVICE ONLY.
+let statsQueue = Promise.resolve();
+function countHiddenFeed(platformId) {
+   statsQueue = statsQueue
+      .then(async () => {
+         const result = await chrome.storage.local.get([STATS_STORAGE_KEY]);
+         await chrome.storage.local.set({ [STATS_STORAGE_KEY]: addBlockedFeed(result[STATS_STORAGE_KEY], platformId) });
+      })
+      .catch(() => {});
+}
 
 // KEYBOARD SHORTCUT: HIDE OR SHOW THE FEED ON THE CURRENT SITE (SAME AS THE POPUP'S SWITCH).
 // IF THE SITE IS SNOOZED, THE SHORTCUT ENDS THE SNOOZE AND HIDES THE FEED AGAIN.

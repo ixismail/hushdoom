@@ -8,12 +8,14 @@ import { useSitesStore } from "../zustand/sites.store";
 import { useSnoozeStore } from "../zustand/snooze.store";
 import { useScheduleStore } from "../zustand/schedule.store";
 import { useSnoozeGateStore } from "../zustand/snoozeGate.store";
+import { useStatsStore } from "../zustand/stats.store";
 
 import { PLATFORMS } from "../constants/plateforms";
 import { GET_PAGE_INFO_MESSAGE, TOGGLE_SITE_COMMAND } from "../constants/constants";
 import { SNOOZE_DURATIONS } from "../constants/snoozeDurations";
 import { formatRemainingSnooze } from "../utils/formatRemainingSnooze";
 import { isWithinSchedule } from "../utils/schedule";
+import { MINUTES_PER_BLOCKED_FEED, formatMinutes, summarizeStats } from "../utils/stats";
 
 // ASK THE CONTENT SCRIPT IN THE ACTIVE TAB WHICH PLATFORM IT IS ON. THIS NEEDS NO EXTRA
 // PERMISSIONS: CONTENT SCRIPTS ONLY RUN ON SUPPORTED SITES, SO NO ANSWER MEANS "NOT SUPPORTED"
@@ -35,6 +37,7 @@ export default function Popup() {
     const { loadSnoozedPlatforms, snoozedPlatforms, setPlatformSnooze, clearPlatformSnooze } = useSnoozeStore();
     const { loadSchedule, schedule } = useScheduleStore();
     const { loadPauseBeforeSnooze, requestSnooze } = useSnoozeGateStore();
+    const { loadStats, stats } = useStatsStore();
 
     const [platformId, setPlatformId] = useState(undefined); // undefined = STILL CHECKING
     const [now, setNow] = useState(() => Date.now());
@@ -52,14 +55,16 @@ export default function Popup() {
         loadSnoozedPlatforms();
         loadSchedule();
         loadPauseBeforeSnooze();
+        loadStats();
         getCurrentPlatformId().then(setPlatformId);
-    }, [loadEnabledPlatforms, loadSnoozedPlatforms, loadSchedule, loadPauseBeforeSnooze]);
+    }, [loadEnabledPlatforms, loadSnoozedPlatforms, loadSchedule, loadPauseBeforeSnooze, loadStats]);
 
     const platform = PLATFORMS.find((p) => p.id === platformId);
     const isEnabled = platform ? enabledPlatforms.includes(platform.id) : false;
     const snoozedUntil = snoozedPlatforms.find((p) => p.platformId === platformId)?.until;
     const isSnoozed = snoozedUntil != null && snoozedUntil > now;
     const outsideSchedule = !isWithinSchedule(schedule, new Date(now));
+    const hiddenToday = summarizeStats(stats, new Date(now)).today;
 
     // UPDATE THE CLOCK EVERY SECOND WHILE SNOOZED SO THE COUNTDOWN (AND ITS END) SHOWS
     useEffect(() => {
@@ -156,6 +161,12 @@ export default function Popup() {
                     )}
                 </div>
             )}
+
+            {/* TIME SAVED TODAY (ESTIMATE, KEPT ON THIS DEVICE) */}
+            <p className="text-xs text-neutral-400">
+                Today: {hiddenToday} {hiddenToday === 1 ? "feed" : "feeds"} hidden · about{" "}
+                <span className="text-white">{formatMinutes(hiddenToday * MINUTES_PER_BLOCKED_FEED)}</span> saved
+            </p>
 
             {/* KEYBOARD SHORTCUT */}
             <div className="flex items-center justify-between text-xs text-neutral-500">

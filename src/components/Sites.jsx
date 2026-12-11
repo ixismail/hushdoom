@@ -1,4 +1,5 @@
 import PlatformCard from "./PlatformCard"
+import Stats from "./Stats";
 import { PLATFORMS } from "../constants/plateforms";
 import { useSitesStore } from "../zustand/sites.store";
 import { IoInformationCircleOutline } from "react-icons/io5";
@@ -12,6 +13,8 @@ export default function Sites() {
 
     return (
         <section className="theme-animation space-y-3 min-h-[55vh]">
+
+            <Stats />
 
             <div className="flex items-center justify-between mb-4">
 

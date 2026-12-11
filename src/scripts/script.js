@@ -8,6 +8,7 @@ import {
    EXTENSION_LINK_ATTR,
    EXTENSION_GITHUB_ISSUES_URL,
    GET_PAGE_INFO_MESSAGE,
+   FEED_HIDDEN_MESSAGE,
    ENABLED_PLATFORMS_STORAGE_KEY,
    SNOOZED_PLATFORMS_STORAGE_KEY,
    SCHEDULE_STORAGE_KEY,
@@ -117,6 +118,11 @@ function hideFeed() {
    // MARK WHAT WE HIDE, SO ONLY THAT IS RESTORED LATER
    if (!feed.hasAttribute(HIDDEN_FEED_ATTR)) feed.setAttribute(HIDDEN_FEED_ATTR, "")
    if (feed.style.display !== "none") feed.style.display = "none"
+
+   // COUNT ONE HIDDEN FEED PER VISIT TO A FEED PAGE (NOT EVERY TIME THE SITE RE-RENDERS IT)
+   if (!isHidingFeed) {
+      chrome.runtime.sendMessage({ type: FEED_HIDDEN_MESSAGE, platformId })?.catch?.(() => {})
+   }
    isHidingFeed = true
    removeEarlyHideStyle()
 

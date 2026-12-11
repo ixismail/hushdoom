@@ -19,7 +19,8 @@ Hushdoom is built on a strict privacy-first architecture. **We do not collect, t
 
 All data required for the extension to function is stored entirely within your browser using Chrome's built-in Storage API:
 
-- **Local Storage (`chrome.storage.local`):** Your platform preferences (which sites are enabled/disabled) and active snooze timers are stored locally on your device.
+- **Local Storage (`chrome.storage.local`):** Your platform preferences (which sites are enabled/disabled), active snooze timers, your schedule and other settings are stored locally on your device.
+- **Time-saved counter:** Hushdoom counts, per day and per site, how many times it hid a feed, so it can show an estimate of time saved. These counts are stored only in `chrome.storage.local` on your device, are kept for 90 days, are never synced or included in exported backups, and are never sent anywhere. You can reset them from the Sites tab.
 - **Sync Storage (`chrome.storage.sync`):** If you add custom motivational quotes, they are stored using Chrome's sync storage. This means the quotes sync across the devices where you are logged into your Google account, but this data remains within the Google ecosystem and is never accessible to Hushdoom's developer.
 
 ## 4. Third-Party Access
