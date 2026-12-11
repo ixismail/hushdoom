@@ -1,5 +1,5 @@
 import {
-   FEED_SELECTORS, HOST_TO_ID, SHORT_VIDEO_SELECTORS, getEarlyHideRule, getShortsRedirect, isFeedPage, isSignedOutPage,
+   EARLY_HIDE_STYLE_ATTR, FEED_SELECTORS, HOST_TO_ID, SHORT_VIDEO_SELECTORS, getEarlyHideRule, getShortsRedirect, isFeedPage, isSignedOutPage,
 } from "../constants/feeds"
 import { isPageDark } from "../utils/pageTheme"
 import { isWithinSchedule, msUntilScheduleChange } from "../utils/schedule"
@@ -23,9 +23,9 @@ import {
 // - A SINGLE TIMER RE-CHECKS WHEN THIS SITE'S SNOOZE ENDS, AND ANOTHER WHEN THE SCHEDULE STARTS OR ENDS
 // THE FEED IS ONLY HIDDEN ON FEED PAGES (FEED_PAGES), NEVER ON PROFILES, SEARCH OR MESSAGES.
 // ON A FEED PAGE, A CSS RULE HIDES THE FEED FROM THE VERY START OF THE PAGE LOAD, SO IT NEVER FLASHES.
+// IN THE BUILT EXTENSION earlyHide.js ADDS THAT RULE FIRST; addEarlyHideStyle IS THE FALLBACK (e.g. IN DEV).
 
 const HIDDEN_FEED_ATTR = "data-hushdoom-hidden-feed"
-const EARLY_HIDE_STYLE_ATTR = "data-hushdoom-early-hide"
 const SHORT_VIDEOS_STYLE_ATTR = "data-hushdoom-short-videos"
 
 const platformId = HOST_TO_ID[window.location.hostname]

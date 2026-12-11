@@ -112,6 +112,9 @@ export function isSignedOutPage(platformId, feed, doc = document) {
    return !!marker && !!doc.querySelector(marker)
 }
 
+// THE <style> HOLDING THE EARLY-HIDE RULE (ADDED BY earlyHide.js, REMOVED BY script.js)
+export const EARLY_HIDE_STYLE_ATTR = "data-hushdoom-early-hide"
+
 // THE CSS RULE THAT HIDES THE FEED BEFORE THE CONTENT SCRIPT HAS ITS SETTINGS (SEE earlyHide.js).
 // :has() KEEPS IT OFF SIGNED-OUT PAGES, AND RE-CHECKS AS THE PAGE LOADS.
 export function getEarlyHideRule(platformId) {

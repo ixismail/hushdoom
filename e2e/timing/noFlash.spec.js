@@ -1,17 +1,14 @@
 // THE FEED IS HIDDEN BEFORE THE PAGE FIRST PAINTS, SO IT NEVER FLASHES ON SCREEN.
 // RUNS ALONE (SEE playwright.config.js) SO OTHER BROWSERS DON'T SLOW IT DOWN.
 //
-// KNOWN ISSUE: THIS FAILS ABOUT 2 RUNS IN 3. THE BUILT MANIFEST LOADS THE CONTENT SCRIPT THROUGH
-// @crxjs's LOADER, WHICH DOES `await import(...)`; THE SCRIPT THEN IMPORTS MORE CHUNKS. CHROME
-// CAN PAINT ONE TO THREE FRAMES OF THE FEED BEFORE THE EARLY-HIDE RULE IS ADDED. REMOVE
-// test.fixme ONCE THE EARLY-HIDE CODE RUNS AS A PLAIN (NON-MODULE) CONTENT SCRIPT.
+// THIS PASSES BECAUSE assets/early-hide.js (src/scripts/earlyHide.js) RUNS AS A PLAIN CONTENT
+// SCRIPT BEFORE THE MODULE LOADER. IF IT FAILS, CHECK THE BUILT manifest.json STILL LISTS IT FIRST.
 import { test, expect } from "../fixtures.js"
 import { fakePage, feedState, serveFakeSites } from "../support/fakeSites.js"
 
 const YT = "https://www.youtube.com/"
 
 test("the feed is hidden before the page first paints (no flash)", async ({ context, page, storage }) => {
-   test.fixme(true, "Known issue: the async content-script loader lets Chrome paint the feed for 1-3 frames")
    await storage.set({ hushdoom_enabled_platforms: ["youtube"] })
    await serveFakeSites(context, { [YT]: fakePage("youtube") })
 
