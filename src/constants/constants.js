@@ -5,9 +5,9 @@ export const author = {
 }
 
 
-// EXTENSION LINK ATTRIBUTE AND OPTIONS URL
+// EXTENSION LINK ATTRIBUTE AND THE MESSAGE THAT ASKS THE SERVICE WORKER TO OPEN THE OPTIONS PAGE
 export const EXTENSION_LINK_ATTR = "data-hushdoom-extension-link"
-export const EXTENSION_OPTIONS_PAGE_URL = "chrome-extension://mnpljnkeflkmmadgemagjlocjipefcii/index.html"
+export const OPEN_OPTIONS_PAGE_MESSAGE = "hushdoom_open_options_page"
 export const EXTENSION_GITHUB_URL = "https://github.com/Ismail-047/hushdoom"
 export const EXTENSION_GITHUB_DISCUSSIONS_URL = "https://github.com/Ismail-047/hushdoom/discussions"
 export const EXTENSION_GITHUB_ISSUES_URL = "https://github.com/Ismail-047/hushdoom/issues"

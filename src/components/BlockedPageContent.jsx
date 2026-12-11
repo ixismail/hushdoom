@@ -4,7 +4,7 @@ import {
    CUSTOM_QUOTES_STORAGE_KEY,
    SHOW_QUOTES_ON_BLOCKED_KEY,
    USE_BUILTIN_QUOTES_KEY,
-   EXTENSION_OPTIONS_PAGE_URL,
+   OPEN_OPTIONS_PAGE_MESSAGE,
 } from "../constants/constants";
 import { pickRandomQuote } from "../utils/pickRandomQuote";
 import { createElement } from "react";
@@ -59,6 +59,14 @@ export default function BlockedPageContent() {
 }
 
 function ExtensionLink() {
+
+   // WEB PAGES CAN'T OPEN chrome-extension:// URLS, SO ASK THE SERVICE WORKER TO OPEN THE OPTIONS PAGE
+   const openOptionsPage = (e) => {
+      e.preventDefault()
+      if (!chrome.runtime?.id) return // EXTENSION WAS UPDATED OR REMOVED; THIS TAB IS NO LONGER CONNECTED
+      chrome.runtime.sendMessage({ type: OPEN_OPTIONS_PAGE_MESSAGE })
+   }
+
    return (
       <div
          style={{
@@ -68,9 +76,8 @@ function ExtensionLink() {
          }}
       >
          <a
-            href={EXTENSION_OPTIONS_PAGE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
+            href="#"
+            onClick={openOptionsPage}
             style={{
                color: "#2563eb",
                textDecoration: "none",
