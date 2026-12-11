@@ -2,13 +2,14 @@
 
 **Silence the feeds. Reclaim your focus.**
 
-Hushdoom is a Chrome extension that helps you reclaim your focus by hiding the main feeds on social and entertainment sites. Choose which platforms to block, show optional motivational quotes on blocked pages, and add your own quotes, all without sending any data outside your browser.
+Hushdoom is a browser extension for Chrome, Edge, Firefox and Safari that helps you reclaim your focus by hiding the main feeds on social and entertainment sites. Choose which platforms to block, show optional motivational quotes on blocked pages, and add your own quotes, all without sending any data outside your browser.
 
 ---
 
 ## Get the extension
 
 - **[Chrome Web Store](https://chromewebstore.google.com/detail/hushdoom-feeds-blocker/mnpljnkeflkmmadgemagjlocjipefcii)** - Install Hushdoom in Chrome (or any Chromium-based browser).
+- **Edge, Firefox and Safari** - Not in their stores yet. Build it yourself and load it unpacked; see [Building for each browser](#building-for-each-browser).
 
 ---
 
@@ -17,10 +18,10 @@ Hushdoom is a Chrome extension that helps you reclaim your focus by hiding the m
 - **Block feeds on 13+ platforms** - Turn blocking on or off per site. When blocking is on, the main feed is hidden and replaced with an optional quote and a link to manage the extension.
 
 - **Motivational quotes on blocked pages** - Show a random quote (built-in or your own) where the feed would be. You can turn this on or off.
-- **Custom quotes** - Add your own quotes, use the built-in ones, or mix them. Custom quotes sync across your signed-in Chrome browsers.
+- **Custom quotes** - Add your own quotes, use the built-in ones, or mix them. Custom quotes sync across your devices through your browser account (Chrome, Edge and Firefox).
 - **Back up and restore** - Export your settings and custom quotes to a JSON file from the About tab, and import them on another computer.
 - **Snooze** - Temporarily disable blocking for all sites (e.g. 15 min, 1 hour, 3 hours) without changing your settings.
-- **Privacy-first** - Uses only Chrome’s `storage` permission. No analytics, no external servers; everything stays in your browser.
+- **Privacy-first** - Uses only the `storage` permission. No analytics, no external servers; everything stays in your browser.
 
 ---
 
@@ -58,7 +59,7 @@ Hushdoom is a Chrome extension that helps you reclaim your focus by hiding the m
 
 ```
 hushdoom/
-├── manifest.json          # Chrome extension manifest (v3)
+├── manifest.json          # Extension manifest (v3); vite.config.js adapts it for each browser
 ├── index.html             # Options page entry
 ├── src/
 │   ├── main.jsx           # React entry
@@ -91,18 +92,59 @@ hushdoom/
 | Command | Description |
 |---------|-------------|
 | `npm run dev` | Start dev server and watch for changes |
-| `npm run build` | Build for production (output in `dist`) |
+| `npm run build` | Build for every browser (output in `dist/chrome`, `dist/edge`, `dist/firefox`, `dist/safari`) |
+| `npm run build:chrome` | Build for one browser (also `build:edge`, `build:firefox`, `build:safari`) |
+| `npm run package` | Build every browser and zip each into `packages/`, ready to upload |
+| `npm run package:safari` | Mac only: build for Safari and create its Xcode project in `safari/` |
+| `npm run lint:firefox` | Build for Firefox and run Mozilla's add-on checks (`web-ext lint`) |
 | `npm run preview` | Preview production build (Vite) |
 | `npm test` | Unit and component tests (Vitest) |
 | `npm run test:e2e` | Build, then test every feature in Chromium on fake copies of the sites |
+| `npm run test:edge` | The same feature tests in Microsoft Edge (Edge must be installed) |
+| `npm run test:firefox` | The same feature tests in Firefox |
 | `npm run test:live` | Build, then check the feed selectors on the real sites |
+
+### Building for each browser
+
+One codebase builds all four versions. `manifest.json` is written for Chrome, and `vite.config.js` adjusts it per browser:
+
+| Browser | Folder | Differences |
+|---------|--------|-------------|
+| Chrome | `dist/chrome` | None. |
+| Edge | `dist/edge` | Same as Chrome. The popup's shortcut link opens `edge://extensions/shortcuts`. |
+| Firefox (140+) | `dist/firefox` | The background script runs as an event page (Firefox doesn't run extension service workers), with the add-on ID `hushdoom@hushdoom`. **Never change that ID once the add-on is published**; Firefox ties updates and reviews to it. |
+| Safari (16.4+) | `dist/safari` | The content script is one plain script instead of module chunks. Safari has no page for changing shortcuts, so the popup hides that link. |
+
+**Try it unpacked:**
+
+- **Chrome:** `chrome://extensions` → turn on **Developer mode** → **Load unpacked** → pick `dist/chrome`.
+- **Edge:** `edge://extensions` → turn on **Developer mode** → **Load unpacked** → pick `dist/edge`.
+- **Firefox:** `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on** → pick `dist/firefox/manifest.json`. It stays until Firefox closes. Or run `npx web-ext run --source-dir dist/firefox`.
+- **Safari (Mac with Xcode):**
+  1. Run `SAFARI_BUNDLE_ID=com.yourname.Hushdoom npm run package:safari`.
+  2. Open `safari/Hushdoom/Hushdoom.xcodeproj` in Xcode and press **Run**.
+  3. In Safari, turn on **Settings → Advanced → Show features for web developers**.
+  4. Turn on **Develop → Allow Unsigned Extensions**.
+  5. Switch Hushdoom on in **Settings → Extensions**.
+
+**Publish:** run `npm run package`, then upload each zip from `packages/`:
+
+- **Chrome Web Store:** `hushdoom-chrome-<version>.zip`.
+- **[Microsoft Edge Add-ons](https://partner.microsoft.com/dashboard/microsoftedge/overview):** `hushdoom-edge-<version>.zip`.
+- **[addons.mozilla.org](https://addons.mozilla.org/developers/):** upload two files.
+  - `hushdoom-firefox-<version>.zip`.
+  - `hushdoom-source-<version>.zip`, when AMO asks for source code. It's needed because the built code is bundled and minified. It holds the last commit, so commit first.
+  - Reviewers can rebuild with `npm ci && npm run build:firefox`.
+- **Safari:** in Xcode, choose **Product → Archive** and upload to App Store Connect. That needs an Apple Developer account.
+
+Once a store listing is live, add it to `STORES` in `src/constants/browser.js` so the About page links to it.
 
 ---
 
 ## Testing
 
 - **Unit and component tests** (`tests/unit/`, Vitest + happy-dom) cover the snooze logic, the hostname-to-platform mapping, the content script, the schedule, stats, quote storage, backup, the popup and the settings page. Run `npm test`.
-- **Feature tests** (`e2e/features/`, Playwright) load the built extension into Chromium. Playwright answers requests to the real addresses (`https://www.youtube.com/` …) with small fake pages, so nothing goes over the network and every run is the same. Install the browser once with `npx playwright install chromium`, then run `npm run test:e2e`.
+- **Feature tests** (`e2e/features/`, Playwright) load the built extension into Chromium, and with `npm run test:edge` / `npm run test:firefox` into Edge and Firefox. Playwright can't load Firefox add-ons itself, so the tests install it through Firefox's remote debugging protocol (`e2e/support/firefoxAddon.js`). Playwright's Firefox can't open the popup or settings page, so those three tests are skipped there. CI runs all three browsers. Playwright answers requests to the real addresses (`https://www.youtube.com/` …) with small fake pages, so nothing goes over the network and every run is the same. Install the browsers once with `npx playwright install chromium firefox`, then run `npm run test:e2e`.
 - **Weekly live check** (`e2e/live/`) visits each real site and checks that its feed selector still finds the feed and that the feed gets hidden. Sites change their pages without warning, and this catches it before users notice. It runs every Monday on GitHub Actions (`.github/workflows/weekly-selectors.yml`), and opens or updates an issue labelled `broken-selector` when a check fails. Threads, Tumblr and Bluesky are tagged `@critical` because their class names change most often.
 
   Each site ends up **passed**, **failed** (the page loaded but the selector matched nothing, so update `FEED_SELECTORS` in `src/constants/feeds.js`) or **skipped** (it needs a signed-in session, or it blocked the automated browser). The run summary lists the reason for every skip.
@@ -124,7 +166,8 @@ hushdoom/
 - **Vite 7** - Build tooling
 - **Tailwind CSS 4** - Styling
 - **Zustand** - State management (sites, quotes, snooze)
-- **@crxjs/vite-plugin** - Build Chrome extension from Vite
+- **@crxjs/vite-plugin** - Build the extension from Vite
+- **web-ext** - Lint and package the Firefox add-on
 - **React Icons** - Icons
 
 ---
@@ -134,7 +177,7 @@ hushdoom/
 - **Bugs** - Open an [issue](https://github.com/Ismail-047/hushdoom/issues).
 - **New site** - Suggest or upvote in [GitHub Discussions](https://github.com/Ismail-047/hushdoom/discussions).
 - **Feature ideas** - Share or upvote in the [Ideas discussion board](https://github.com/Ismail-047/hushdoom/discussions).
-- **Code** - PRs welcome for bug fixes and small improvements. Clone the [repo](https://github.com/Ismail-047/hushdoom), run `npm install` and `npm run build`, then load the `dist` folder in Chrome via **Developer mode** → **Load unpacked**.
+- **Code** - PRs welcome for bug fixes and small improvements. Clone the [repo](https://github.com/Ismail-047/hushdoom), run `npm install` and `npm run build:chrome`, then load the `dist/chrome` folder in Chrome via **Developer mode** → **Load unpacked**.
 
 ---
 
