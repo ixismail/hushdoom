@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { crx } from '@crxjs/vite-plugin'
 import { build as esbuild } from 'esbuild'
+import path from 'node:path'
 import baseManifest from './manifest.json'
 
 // WHICH BROWSER TO BUILD FOR: `TARGET=firefox vite build`. EACH TARGET GETS ITS OWN FOLDER
@@ -52,15 +53,7 @@ function earlyHideContentScript() {
     enforce: 'post',
     // @crxjs CALLS THIS WITH THE FINAL MANIFEST (CONTENT SCRIPTS ALREADY POINT AT THEIR LOADERS)
     async renderCrxManifest(manifest) {
-      const result = await esbuild({
-        entryPoints: ['src/scripts/earlyHide.js'],
-        bundle: true,
-        format: 'iife',
-        minify: true,
-        target: ['chrome110', 'firefox140', 'safari16.4'],
-        write: false,
-      })
-      this.emitFile({ type: 'asset', fileName, source: result.outputFiles[0].text })
+      this.emitFile({ type: 'asset', fileName, source: await bundleClassicScript('src/scripts/earlyHide.js') })
       for (const script of manifest.content_scripts ?? []) {
         if (script.run_at === 'document_start') script.js = [fileName, ...script.js]
       }
@@ -69,12 +62,50 @@ function earlyHideContentScript() {
   }
 }
 
+// SAFARI ONLY: EACH CONTENT SCRIPT AS ONE PLAIN SCRIPT INSTEAD OF @crxjs's LOADER, WHICH
+// import()s MODULE CHUNKS FROM THE EXTENSION. CHROME AND FIREFOX SUPPORT THAT IN CONTENT
+// SCRIPTS; SAFARI DOESN'T DOCUMENT IT, SO DON'T RELY ON IT THERE.
+function safariClassicContentScripts() {
+  return {
+    name: 'hushdoom-safari-classic-content-scripts',
+    apply: 'build',
+    enforce: 'post',
+    async renderCrxManifest(manifest) {
+      for (const [index, script] of (manifest.content_scripts ?? []).entries()) {
+        const sources = baseManifest.content_scripts[index].js
+        script.js = await Promise.all(sources.map(async (source) => {
+          const fileName = `assets/${path.basename(source, path.extname(source))}.content.js`
+          this.emitFile({ type: 'asset', fileName, source: await bundleClassicScript(source) })
+          return fileName
+        }))
+      }
+      return manifest
+    },
+  }
+}
+
+// ONE SELF-CONTAINED, NON-MODULE SCRIPT (IIFE), FOR WHERE A CLASSIC CONTENT SCRIPT IS NEEDED
+async function bundleClassicScript(entryPoint) {
+  const result = await esbuild({
+    entryPoints: [entryPoint],
+    bundle: true,
+    format: 'iife',
+    minify: true,
+    jsx: 'automatic',
+    define: { 'process.env.NODE_ENV': '"production"' },
+    target: ['chrome110', 'firefox140', 'safari16.4'],
+    write: false,
+  })
+  return result.outputFiles[0].text
+}
+
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
     crx({ manifest: manifestFor(TARGET), browser: TARGET === 'firefox' ? 'firefox' : 'chrome' }),
-    earlyHideContentScript(),
+    ...(TARGET === 'safari' ? [safariClassicContentScripts()] : []),
+    earlyHideContentScript(), // LAST, SO IT GOES IN FRONT OF THE OTHER CONTENT SCRIPTS
   ],
   // LETS THE APP ASK WHICH BROWSER IT WAS BUILT FOR (src/constants/browser.js)
   define: {
