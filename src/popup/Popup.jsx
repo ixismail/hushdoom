@@ -86,7 +86,7 @@ export default function Popup() {
             {/* HEADER */}
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                    <img src="/logo.jpg" alt="" className="w-8 h-8" />
+                    <img src="/logo.svg" alt="" className="w-8 h-8" />
                     <span className="text-lg font-bold">Hushdoom</span>
                 </div>
                 <button type="button" onClick={openSettings} title="Open settings" aria-label="Open settings"

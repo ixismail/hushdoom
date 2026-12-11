@@ -16,7 +16,7 @@ export default function About() {
             <div className="text-center pt-5">
 
                 <img
-                    src="/logo.jpg"
+                    src="/logo.svg"
                     alt="Hushdoom"
                     className="w-20 mx-auto"
                 />
