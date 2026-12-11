@@ -5,13 +5,20 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "node scripts/build.mjs",
+    "build:chrome": "node scripts/build.mjs chrome",
+    "build:edge": "node scripts/build.mjs edge",
+    "build:firefox": "node scripts/build.mjs firefox",
+    "build:safari": "node scripts/build.mjs safari",
+    "package": "node scripts/build.mjs --zip",
     "lint": "eslint .",
+    "lint:firefox": "node scripts/build.mjs firefox && web-ext lint --source-dir dist/firefox",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "vite build && playwright test --project=features --project=timing",
-    "test:live": "vite build && playwright test --project=live",
+    "test:e2e": "node scripts/build.mjs chrome && playwright test --project=features --project=timing",
+    "test:edge": "node scripts/build.mjs edge && playwright test --project=edge",
+    "test:live": "node scripts/build.mjs chrome && playwright test --project=live",
     "test:live:login": "node e2e/live/saveLogin.mjs"
   },
   "dependencies": {
@@ -37,6 +44,7 @@
     "globals": "^16.5.0",
     "happy-dom": "^21.0.4",
     "vite": "^7.2.4",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "web-ext": "^10.10.0"
   }
 }

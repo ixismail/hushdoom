@@ -1,9 +1,10 @@
-// END-TO-END TESTS: THE BUILT EXTENSION (dist/) LOADED INTO REAL CHROMIUM.
+// END-TO-END TESTS: THE BUILT EXTENSION (dist/<browser>) LOADED INTO REAL CHROMIUM OR EDGE.
 //
 // - features + timing: EVERY FEATURE, ON FAKE COPIES OF THE SUPPORTED SITES SERVED BY
 //   PLAYWRIGHT (NO NETWORK, SAME RESULT EVERY RUN). RUN ON EVERY PUSH.
 // - live: VISITS THE REAL SITES AND CHECKS EACH FEED SELECTOR STILL MATCHES. RUNS WEEKLY,
 //   BECAUSE SITES CHANGE THEIR PAGES WITHOUT WARNING. SEE "Testing" IN README.md.
+// - edge: THE FEATURE TESTS AGAIN, ON THE EDGE BUILD IN THE INSTALLED MICROSOFT EDGE.
 import { defineConfig } from "@playwright/test"
 
 export default defineConfig({
@@ -34,6 +35,11 @@ export default defineConfig({
          workers: 1,
          dependencies: ["features"],
          retries: process.env.CI ? 1 : 0,
+      },
+      {
+         name: "edge",
+         testMatch: "features/**/*.spec.js",
+         use: { target: "edge", browserChannel: "msedge" },
       },
       {
          name: "live",

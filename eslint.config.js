@@ -5,7 +5,7 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(['dist', 'packages']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [
@@ -35,6 +35,13 @@ export default defineConfig([
     },
     rules: {
       'react-hooks/rules-of-hooks': 'off',
+    },
+  },
+  // BUILD CONFIG AND SCRIPTS RUN IN NODE
+  {
+    files: ['vite.config.js', 'scripts/**/*.{js,mjs}'],
+    languageOptions: {
+      globals: globals.node,
     },
   },
 ])
