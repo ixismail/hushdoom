@@ -68,7 +68,7 @@ export const FEED_SELECTORS = {
    linkedin: `[data-testid="mainFeed"]`,
    threads: "div.x1c1b4dv.x13dflua.x11xpdln",
    tiktok: "#main-content-homepage_hot",
-   snapchat: "#root",
+   snapchat: "[data-testid='spotlight-page'], #root", // SPOTLIGHT (CURRENT LAYOUT), DISCOVER (OLDER APP)
    pinterest: "[role='main']",
    tumblr: "div._3xgk.Ril26",
    bluesky: "div.css-g5y9jx.r-sa2ff0",
@@ -87,7 +87,7 @@ export const FEED_PAGES = {
    linkedin: [/^\/feed$/],
    threads: [/^\/$/],
    tiktok: [/^\/$/, /^\/foryou$/],
-   snapchat: [/^\/$/, /^\/spotlight(\/.*)?$/, /^\/discover(\/.*)?$/],
+   snapchat: [/^\/spotlight(\/.*)?$/, /^\/@[^/]+\/spotlight(\/.*)?$/, /^\/discover(\/.*)?$/], // "/" IS A SIGN-IN PAGE; /spotlight OPENS /@user/spotlight/<id>
    pinterest: [/^\/$/],
    tumblr: [/^\/dashboard(\/.*)?$/],
    bluesky: [/^\/$/],
