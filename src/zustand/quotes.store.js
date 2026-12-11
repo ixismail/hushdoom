@@ -1,35 +1,30 @@
 import { create } from "zustand";
 import {
-   CUSTOM_QUOTES_STORAGE_KEY,
    SHOW_QUOTES_ON_BLOCKED_KEY,
    USE_BUILTIN_QUOTES_KEY,
 } from "../constants/constants";
 import { BUILT_IN_QUOTES } from "../constants/quotes";
-
-// PERSIST CUSTOM QUOTES IN THE BROWSER SYNC STORAGE ON ADD OR REMOVE
-const persistCustomQuotes = (customQuotes) => {
-   if (typeof chrome !== "undefined" && chrome.storage?.sync) {
-      chrome.storage.sync.set({ [CUSTOM_QUOTES_STORAGE_KEY]: customQuotes })
-   }
-}
+import { loadCustomQuotes, saveCustomQuotes } from "../utils/customQuotesStorage";
 
 export const useQuotesStore = create((set, get) => ({
 
    builtInQuotes: BUILT_IN_QUOTES,
    customQuotes: [],
 
-   addCustomQuote: (quote) => set((state) => {
-      const newQuotes = [...state.customQuotes, quote]
-      persistCustomQuotes(newQuotes)
-      return { customQuotes: newQuotes }
-   }),
-   removeCustomQuote: (quote) => set((state) => {
-      const filteredQuotes = state.customQuotes.filter(
+   // CUSTOM QUOTES ARE ONLY UPDATED IN THE UI ONCE THEY ARE SAVED.
+   // IF CHROME REFUSES THE WRITE, THE ERROR IS THROWN SO THE CALLER CAN SHOW IT.
+   addCustomQuote: async (quote) => {
+      const newQuotes = [...get().customQuotes, quote]
+      await saveCustomQuotes(newQuotes)
+      set({ customQuotes: newQuotes })
+   },
+   removeCustomQuote: async (quote) => {
+      const filteredQuotes = get().customQuotes.filter(
          (q) => !(q.text === quote.text && q.author === quote.author)
       )
-      persistCustomQuotes(filteredQuotes)
-      return { customQuotes: filteredQuotes }
-   }),
+      await saveCustomQuotes(filteredQuotes)
+      set({ customQuotes: filteredQuotes })
+   },
 
    // SHOW QUOTES ON BLOCKED PAGES OR NOT
    showQuotesOnBlockedPages: true,
@@ -71,12 +66,10 @@ export const useQuotesStore = create((set, get) => ({
             SHOW_QUOTES_ON_BLOCKED_KEY,
             USE_BUILTIN_QUOTES_KEY,
          ])
-         const resultSync = await chrome.storage.sync.get([
-            CUSTOM_QUOTES_STORAGE_KEY,
-         ])
+         const customQuotes = await loadCustomQuotes()
 
          set({
-            customQuotes: resultSync[CUSTOM_QUOTES_STORAGE_KEY] || [],
+            customQuotes,
             showQuotesOnBlockedPages: result[SHOW_QUOTES_ON_BLOCKED_KEY] !== false,
             useBuiltInQuotes: result[USE_BUILTIN_QUOTES_KEY] !== false,
          })

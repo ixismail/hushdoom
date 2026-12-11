@@ -5,9 +5,23 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "node scripts/build.mjs",
+    "build:chrome": "node scripts/build.mjs chrome",
+    "build:edge": "node scripts/build.mjs edge",
+    "build:firefox": "node scripts/build.mjs firefox",
+    "build:safari": "node scripts/build.mjs safari",
+    "package": "node scripts/build.mjs --zip",
+    "package:safari": "node scripts/safari.mjs",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "lint:firefox": "node scripts/build.mjs firefox && web-ext lint --source-dir dist/firefox",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "node scripts/build.mjs chrome && playwright test --project=features --project=timing",
+    "test:edge": "node scripts/build.mjs edge && playwright test --project=edge",
+    "test:firefox": "node scripts/build.mjs firefox && playwright test --project=firefox",
+    "test:live": "node scripts/build.mjs chrome && playwright test --project=live",
+    "test:live:login": "node e2e/live/saveLogin.mjs"
   },
   "dependencies": {
     "@fontsource-variable/outfit": "^5.2.8",
@@ -21,13 +35,18 @@
   "devDependencies": {
     "@crxjs/vite-plugin": "^2.3.0",
     "@eslint/js": "^9.39.1",
+    "@playwright/test": "^1.66.0",
     "@types/react": "^19.2.5",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^5.1.1",
+    "esbuild": "^0.27.2",
     "eslint": "^10.0.1",
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.24",
     "globals": "^16.5.0",
-    "vite": "^7.2.4"
+    "happy-dom": "^21.0.4",
+    "vite": "^7.2.4",
+    "vitest": "^5.1.2",
+    "web-ext": "^10.10.0"
   }
 }

@@ -5,6 +5,7 @@ import ToogleButton from "./ToogleButton";
 
 import { useSitesStore } from "../zustand/sites.store";
 import { useSnoozeStore } from "../zustand/snooze.store";
+import { useSnoozeGateStore } from "../zustand/snoozeGate.store";
 
 import { SNOOZE_DURATIONS } from "../constants/snoozeDurations";
 
@@ -16,6 +17,7 @@ export default function PlatformCard({ platform }) {
     const Icon = platform.icon;
     const { enabledPlatforms } = useSitesStore();
     const { snoozedPlatforms, setPlatformSnooze, clearPlatformSnooze } = useSnoozeStore();
+    const { requestSnooze } = useSnoozeGateStore();
 
     const isEnabled = enabledPlatforms.includes(platform.id);
     const [showSnoozeMenu, setShowSnoozeMenu] = useState(false);
@@ -98,7 +100,10 @@ export default function PlatformCard({ platform }) {
                                     <button
                                         key={label}
                                         type="button"
-                                        onClick={() => { setPlatformSnooze(platform.id, minutes); setShowSnoozeMenu(false); }}
+                                        onClick={() => {
+                                            setShowSnoozeMenu(false);
+                                            requestSnooze({ label: `${platform.name}, ${label}`, onConfirm: () => setPlatformSnooze(platform.id, minutes) });
+                                        }}
                                         className="w-full px-3 py-2 text-left text-sm text-neutral-300 hover:bg-orange-500/20 hover:text-orange-300 rounded-lg"
                                     >
                                         {label}

@@ -33,10 +33,26 @@
             "js": [
                 "src/scripts/script.js"
             ],
-            "run_at": "document_idle"
+            "run_at": "document_start"
         }
     ],
-    "action": {},
+    "commands": {
+        "toggle-current-site": {
+            "suggested_key": {
+                "default": "Alt+Shift+H"
+            },
+            "description": "Hide or show the feed on the current site"
+        },
+        "_execute_action": {
+            "suggested_key": {
+                "default": "Alt+Shift+J"
+            }
+        }
+    },
+    "action": {
+        "default_popup": "popup.html",
+        "default_title": "Hushdoom"
+    },
     "background": {
         "service_worker": "src/background.js",
         "type": "module"

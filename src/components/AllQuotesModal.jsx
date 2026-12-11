@@ -81,7 +81,7 @@ export default function AllQuotesModal() {
                         {/* REMOVE QUOTE BUTTON FOR CUSTOM QUOTES */}
                         {showCustomQuotesInModal && (
                            <button type="button"
-                              onClick={() => removeCustomQuote(q)}
+                              onClick={() => removeCustomQuote(q).catch((error) => alert(error.message))}
                               className="shrink-0 p-2 rounded-lg text-neutral-500 hover:text-red-400 hover:bg-neutral-700/50 transition-colors"
                            >
                               <LuTrash2 size={18} />

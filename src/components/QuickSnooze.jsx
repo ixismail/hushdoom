@@ -3,6 +3,8 @@ import { LuClock5 } from "react-icons/lu";
 
 import { useSitesStore } from "../zustand/sites.store";
 import { useSnoozeStore } from "../zustand/snooze.store";
+import { useSnoozeGateStore } from "../zustand/snoozeGate.store";
+import { SNOOZE_WAIT_SECONDS } from "./SnoozeGate";
 
 import { SNOOZE_DURATIONS } from "../constants/snoozeDurations";
 
@@ -17,6 +19,7 @@ export default function QuickSnooze() {
     } = useSnoozeStore();
 
     const { enabledPlatforms } = useSitesStore();
+    const { requestSnooze, pauseBeforeSnooze, setPauseBeforeSnooze } = useSnoozeGateStore();
 
     const activeUntil = enabledPlatforms
         .map((id) => snoozedPlatforms.find((p) => p.platformId === id)?.until)
@@ -49,6 +52,21 @@ export default function QuickSnooze() {
 
             </div>
 
+            {/* PAUSE BEFORE SNOOZING */}
+            <div className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-neutral-800/60 border border-neutral-700/50 max-w-md mx-auto">
+                <div>
+                    <div className="font-semibold text-white text-sm">Pause before snoozing</div>
+                    <div className="text-xs text-neutral-400">
+                        Ask "Why are you here?" and wait {SNOOZE_WAIT_SECONDS} seconds before any snooze starts.
+                    </div>
+                </div>
+                <button type="button" role="switch" aria-checked={pauseBeforeSnooze} aria-label="Pause before snoozing"
+                    onClick={() => setPauseBeforeSnooze(!pauseBeforeSnooze)}
+                    className={`relative shrink-0 w-11 h-6 rounded-full transition-all duration-300 cursor-pointer ${pauseBeforeSnooze ? "bg-green-500" : "bg-neutral-700/50"}`}>
+                    <div className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow-md transition-all duration-300 ${pauseBeforeSnooze ? "left-6" : "left-1"}`} />
+                </button>
+            </div>
+
             {hasActiveSnooze && (
                 <div className="flex items-center justify-between p-3 rounded-xl bg-orange-500/10 border border-orange-500/30 max-w-md mx-auto">
 
@@ -72,7 +90,7 @@ export default function QuickSnooze() {
 
                     <button key={label}
                         type="button"
-                        onClick={() => snoozeAllPlatforms(minutes, enabledPlatforms)}
+                        onClick={() => requestSnooze({ label: `all sites, ${label}`, onConfirm: () => snoozeAllPlatforms(minutes, enabledPlatforms) })}
                         disabled={enabledPlatforms.length === 0}
                         className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium
                             bg-neutral-700/50 text-neutral-300 hover:bg-orange-500/20 hover:text-orange-300

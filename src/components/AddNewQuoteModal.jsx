@@ -15,7 +15,15 @@ export default function AddNewQuoteModal() {
       author: ""
    });
 
-   const handleAddNewQuote = (e) => {
+   const [saveError, setSaveError] = useState("");
+   const [isSaving, setIsSaving] = useState(false);
+
+   const closeModal = () => {
+      setSaveError("");
+      setShowAddNewQuoteModal(false);
+   }
+
+   const handleAddNewQuote = async (e) => {
       e.preventDefault();
 
       if (newQuote.text.trim() === "" || newQuote.author.trim() === "") {
@@ -23,15 +31,24 @@ export default function AddNewQuoteModal() {
          return;
       }
 
-      addCustomQuote(newQuote);
-      setNewQuote({ text: "", author: "" });
-      setShowAddNewQuoteModal(false);
+      setIsSaving(true);
+      setSaveError("");
+      try {
+         await addCustomQuote(newQuote);
+         setNewQuote({ text: "", author: "" });
+         setShowAddNewQuoteModal(false);
+      } catch (error) {
+         // KEEP THE MODAL OPEN WITH THE TYPED QUOTE SO NOTHING IS LOST
+         setSaveError(error?.message || "Couldn't save your quote. Please try again.");
+      } finally {
+         setIsSaving(false);
+      }
    }
 
    if (!showAddNewQuoteModal) return null;
 
    return (
-      <div onClick={() => setShowAddNewQuoteModal(false)}
+      <div onClick={closeModal}
          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60">
 
          <div onClick={(e) => e.stopPropagation()}
@@ -44,7 +61,7 @@ export default function AddNewQuoteModal() {
                </h3>
 
                {/* CLOSE MODAL BUTTON */}
-               <button onClick={() => setShowAddNewQuoteModal(false)}
+               <button onClick={closeModal}
                   type="button"
                   className="p-2 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-700 transition-colors"
                >
@@ -93,20 +110,27 @@ export default function AddNewQuoteModal() {
 
                </div>
 
+               {/* SAVE ERROR (E.G. SYNC STORAGE FULL) */}
+               {saveError && (
+                  <p role="alert" className="text-sm text-red-400">
+                     {saveError}
+                  </p>
+               )}
+
                {/* CANCEL AND ADD QUOTE BUTTONS */}
                <div className="flex gap-2 pt-2">
 
                   <button type="button"
-                     onClick={() => setShowAddNewQuoteModal(false)}
+                     onClick={closeModal}
                      className="flex-1 py-2 rounded-lg bg-neutral-700 hover:bg-neutral-600 text-white text-sm font-medium transition-colors cursor-pointer"
                   >
                      Cancel
                   </button>
 
-                  <button type="submit"
-                     className="flex-1 py-2 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-sm font-medium transition-colors cursor-pointer"
+                  <button type="submit" disabled={isSaving}
+                     className="flex-1 py-2 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-sm font-medium transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait"
                   >
-                     Add quote
+                     {isSaving ? "Saving..." : "Add quote"}
                   </button>
 
                </div>

@@ -14,7 +14,7 @@ function Header() {
                 <div className="w-12 h-12 rounded-xl flex items-center justify-center">
 
                     <img
-                        src="/logo.jpg"
+                        src="/logo.svg"
                         alt="Hushdoom"
                         className="w-12 h-12"
                     />

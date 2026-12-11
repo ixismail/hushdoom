@@ -22,3 +22,15 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Tests
+test-results
+playwright-report
+blob-report
+playwright/.cache
+e2e/.auth
+
+# Store-ready zips (npm run package)
+packages
+# Xcode project for Safari, generated on a Mac (npm run package:safari)
+safari

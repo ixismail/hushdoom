@@ -2,20 +2,24 @@ import { FaRegHeart } from "react-icons/fa";
 import { LuBug, LuLightbulb, LuMessageCircle } from "react-icons/lu";
 import {
     EXTENSION_GITHUB_URL,
-    EXTENSION_CHROME_WEB_STORE_URL,
     EXTENSION_GITHUB_ISSUES_URL,
     EXTENSION_GITHUB_DISCUSSIONS_URL,
 } from "../constants/constants";
+import { getStoreListing } from "../constants/browser";
 import packageJson from "../../package.json";
+import Backup from "./Backup";
 
 export default function About() {
+
+    const store = getStoreListing(); // null UNTIL THIS BROWSER'S STORE LISTING IS LIVE
+
     return (
         <div className="theme-animation space-y-6">
 
             <div className="text-center pt-5">
 
                 <img
-                    src="/logo.jpg"
+                    src="/logo.svg"
                     alt="Hushdoom"
                     className="w-20 mx-auto"
                 />
@@ -58,24 +62,18 @@ export default function About() {
 
                 <ul className="space-y-2 text-sm text-neutral-300 list-disc list-inside pl-1">
 
-                    <li>
-                        Leave a review on the {" "}
-                        <a href={EXTENSION_CHROME_WEB_STORE_URL}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-orange-400 hover:underline transition-colors"
-                        >
-                            Chrome Web Store
-                        </a>
-                        {/* {" "} or {" "}
-                        <a href={EXTENSION_FIREFOX_ADD_ONS_URL}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-orange-400 hover:underline transition-colors"
-                        >
-                            Firefox Add-ons.
-                        </a> */}
-                    </li>
+                    {store && (
+                        <li>
+                            Leave a review on the {" "}
+                            <a href={store.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-orange-400 hover:underline transition-colors"
+                            >
+                                {store.name}
+                            </a>
+                        </li>
+                    )}
 
                     <li>Tell your friends about the extension.</li>
 
@@ -171,6 +169,8 @@ export default function About() {
                 </p>
 
             </section>
+
+            <Backup />
 
         </div>
     );
