@@ -1,8 +1,7 @@
-import { createElement } from "react"
-import { createRoot } from "react-dom/client"
-import { FEED_SELECTORS, HOST_TO_ID, isFeedPage } from "../constants/plateforms"
-import BlockedPageContent from "../components/BlockedPageContent"
+import { FEED_SELECTORS, HOST_TO_ID, isFeedPage } from "../constants/feeds"
 
+// REACT AND THE QUOTE CARD ARE IMPORTED LAZILY (SEE mountCard) SO THIS SCRIPT CAN START
+// AT document_start WITHOUT WAITING FOR THE REACT BUNDLE TO LOAD
 import {
    EXTENSION_LINK_ATTR,
    ENABLED_PLATFORMS_STORAGE_KEY,
@@ -14,8 +13,10 @@ import {
 // - WHILE THE SITE IS ACTIVE, A MutationObserver RE-HIDES THE FEED WHEN THE PAGE RE-RENDERS IT
 // - A SINGLE TIMER RE-CHECKS WHEN THIS SITE'S SNOOZE ENDS
 // THE FEED IS ONLY HIDDEN ON FEED PAGES (FEED_PAGES), NEVER ON PROFILES, SEARCH OR MESSAGES.
+// ON A FEED PAGE, A CSS RULE HIDES THE FEED FROM THE VERY START OF THE PAGE LOAD, SO IT NEVER FLASHES.
 
 const HIDDEN_FEED_ATTR = "data-hushdoom-hidden-feed"
+const EARLY_HIDE_STYLE_ATTR = "data-hushdoom-early-hide"
 
 const platformId = HOST_TO_ID[window.location.hostname]
 const feedSelector = platformId ? FEED_SELECTORS[platformId] : null
@@ -39,10 +40,42 @@ function getOrCreateExtensionLink(feed) {
    container.setAttribute(EXTENSION_LINK_ATTR, "")
    feed.parentNode.insertBefore(container, feed)
 
-   const root = createRoot(container)
-   root.render(createElement(BlockedPageContent))
+   mountCard(container)
 
    return container
+}
+
+// LOAD REACT AND THE QUOTE CARD ONLY WHEN THE CARD IS NEEDED
+async function mountCard(container) {
+   try {
+      const [{ createElement }, { createRoot }, { default: BlockedPageContent }] = await Promise.all([
+         import("react"),
+         import("react-dom/client"),
+         import("../components/BlockedPageContent"),
+      ])
+      if (!isExtensionAlive()) return
+      createRoot(container).render(createElement(BlockedPageContent))
+   } catch {
+      // THE EXTENSION WAS UPDATED OR REMOVED WHILE LOADING; THE FEED STAYS HIDDEN WITHOUT THE CARD
+   }
+}
+
+// A CSS RULE THAT HIDES EVERY MATCH OF THE FEED SELECTOR AS SOON AS IT IS PARSED.
+// IT IS ONLY NEEDED UNTIL THE FEED ELEMENT IS FOUND AND HIDDEN DIRECTLY: AFTER THAT IT IS
+// REMOVED, SO BROAD SELECTORS CAN'T KEEP OTHER ELEMENTS HIDDEN.
+function addEarlyHideStyle() {
+   if (document.querySelector(`style[${EARLY_HIDE_STYLE_ATTR}]`)) return
+   const root = document.head || document.documentElement
+   if (!root) return
+
+   const style = document.createElement("style")
+   style.setAttribute(EARLY_HIDE_STYLE_ATTR, "")
+   style.textContent = `${feedSelector} { display: none !important; }`
+   root.appendChild(style)
+}
+
+function removeEarlyHideStyle() {
+   document.querySelector(`style[${EARLY_HIDE_STYLE_ATTR}]`)?.remove()
 }
 
 // THE END TIME OF THIS SITE'S ACTIVE SNOOZE, OR 0 IF IT ISN'T SNOOZED
@@ -66,12 +99,14 @@ function hideFeed() {
    if (!feed.hasAttribute(HIDDEN_FEED_ATTR)) feed.setAttribute(HIDDEN_FEED_ATTR, "")
    if (feed.style.display !== "none") feed.style.display = "none"
    isHidingFeed = true
+   removeEarlyHideStyle()
 
    const link = getOrCreateExtensionLink(feed)
    if (link.style.display !== "") link.style.display = ""
 }
 
 function showFeed() {
+   removeEarlyHideStyle()
    if (!isHidingFeed) return
    isHidingFeed = false
 
@@ -182,6 +217,10 @@ function stop() {
 
 function start() {
    if (!platformId || !feedSelector || !isExtensionAlive()) return
+
+   // HIDE THE FEED BEFORE THE SETTINGS ARRIVE. IF THE SITE TURNS OUT TO BE OFF OR SNOOZED,
+   // applyBlocking REMOVES THE RULE A FEW MILLISECONDS LATER, BEFORE THESE PAGES FIRST PAINT
+   if (isFeedPage(platformId, window.location.pathname)) addEarlyHideStyle()
 
    chrome.storage.onChanged.addListener(handleStorageChange)
    window.addEventListener("popstate", applyBlocking)
