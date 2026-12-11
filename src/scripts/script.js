@@ -1,6 +1,6 @@
 import { createElement } from "react"
 import { createRoot } from "react-dom/client"
-import { FEED_SELECTORS, HOST_TO_ID } from "../constants/plateforms"
+import { FEED_SELECTORS, HOST_TO_ID, isFeedPage } from "../constants/plateforms"
 import BlockedPageContent from "../components/BlockedPageContent"
 
 import {
@@ -11,14 +11,18 @@ import {
 
 // THE CONTENT SCRIPT IS EVENT-DRIVEN INSTEAD OF POLLING:
 // - SETTINGS ARE READ ONCE, THEN KEPT UP TO DATE WITH chrome.storage.onChanged
-// - WHILE BLOCKING, A MutationObserver RE-HIDES THE FEED WHEN THE PAGE RE-RENDERS IT
+// - WHILE THE SITE IS ACTIVE, A MutationObserver RE-HIDES THE FEED WHEN THE PAGE RE-RENDERS IT
 // - A SINGLE TIMER RE-CHECKS WHEN THIS SITE'S SNOOZE ENDS
+// THE FEED IS ONLY HIDDEN ON FEED PAGES (FEED_PAGES), NEVER ON PROFILES, SEARCH OR MESSAGES.
+
+const HIDDEN_FEED_ATTR = "data-hushdoom-hidden-feed"
 
 const platformId = HOST_TO_ID[window.location.hostname]
 const feedSelector = platformId ? FEED_SELECTORS[platformId] : null
 
 let enabledPlatforms = []
 let snoozedPlatforms = []
+let isHidingFeed = false
 
 let observer = null
 let snoozeTimer = null
@@ -49,30 +53,50 @@ function getSnoozeEnd() {
       .reduce((latest, p) => Math.max(latest, p.until), 0)
 }
 
-function shouldBlock() {
+// THE SITE IS SWITCHED ON AND NOT SNOOZED (THE FEED IS HIDDEN WHEN ON A FEED PAGE)
+function isSiteActive() {
    return enabledPlatforms.includes(platformId) && getSnoozeEnd() === 0
 }
 
-// HIDE OR SHOW THE FEED BASED ON THE CACHED SETTINGS (NO STORAGE READS)
+function hideFeed() {
+   const feed = document.querySelector(feedSelector)
+   if (!feed) return
+
+   // MARK WHAT WE HIDE, SO ONLY THAT IS RESTORED LATER
+   if (!feed.hasAttribute(HIDDEN_FEED_ATTR)) feed.setAttribute(HIDDEN_FEED_ATTR, "")
+   if (feed.style.display !== "none") feed.style.display = "none"
+   isHidingFeed = true
+
+   const link = getOrCreateExtensionLink(feed)
+   if (link.style.display !== "") link.style.display = ""
+}
+
+function showFeed() {
+   if (!isHidingFeed) return
+   isHidingFeed = false
+
+   document.querySelectorAll(`[${HIDDEN_FEED_ATTR}]`).forEach((el) => {
+      el.style.display = ""
+      el.removeAttribute(HIDDEN_FEED_ATTR)
+   })
+
+   const link = document.querySelector(`[${EXTENSION_LINK_ATTR}]`)
+   if (link) link.style.display = "none"
+}
+
+// HIDE OR SHOW THE FEED BASED ON THE CACHED SETTINGS AND THE CURRENT PAGE (NO STORAGE READS)
 function applyBlocking() {
    if (!isExtensionAlive()) return stop()
 
-   const block = shouldBlock()
-   const feed = document.querySelector(feedSelector)
+   const active = isSiteActive()
 
-   if (block) {
-      if (feed) {
-         if (feed.style.display !== "none") feed.style.display = "none"
-         const link = getOrCreateExtensionLink(feed)
-         if (link.style.display !== "") link.style.display = ""
-      }
-      startObserving()
-   } else {
-      stopObserving()
-      if (feed && feed.style.display === "none") feed.style.display = ""
-      const link = document.querySelector(`[${EXTENSION_LINK_ATTR}]`)
-      if (link) link.style.display = "none"
-   }
+   // WATCH THE PAGE ON EVERY PAGE OF AN ACTIVE SITE: THESE SITES CHANGE PAGES WITHOUT
+   // RELOADING, AND THE DOM CHANGES ARE HOW WE NOTICE THE USER NAVIGATED TO OR FROM THE FEED
+   if (active) startObserving()
+   else stopObserving()
+
+   if (active && isFeedPage(platformId, window.location.pathname)) hideFeed()
+   else showFeed()
 }
 
 // BATCH MANY DOM CHANGES INTO AT MOST ONE CHECK PER FRAME, BEFORE THE PAGE PAINTS
@@ -85,7 +109,7 @@ function scheduleApply() {
    })
 }
 
-// ONLY WATCH THE PAGE WHILE THE FEED SHOULD BE HIDDEN, SO UNBLOCKED SITES COST NOTHING
+// ONLY WATCH THE PAGE WHILE THE SITE IS ACTIVE, SO SWITCHED-OFF OR SNOOZED SITES COST NOTHING
 function startObserving() {
    if (observer) return
    observer = new MutationObserver(scheduleApply)

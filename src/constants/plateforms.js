@@ -95,3 +95,30 @@ export const FEED_SELECTORS = {
    tumblr: "div._3xgk.Ril26",
    bluesky: "div.css-g5y9jx.r-sa2ff0",
 }
+
+// THE PAGES WHERE EACH PLATFORM SHOWS ITS FEED. THE FEED IS ONLY HIDDEN ON THESE PAGES,
+// SO PROFILES, SEARCH, MESSAGES, VIDEOS AND SINGLE POSTS STAY VISIBLE.
+// PATTERNS ARE MATCHED AGAINST THE PATH WITHOUT ITS TRAILING SLASH ("/" STAYS "/").
+export const FEED_PAGES = {
+   facebook: [/^\/$/, /^\/home\.php$/],
+   instagram: [/^\/$/, /^\/explore$/, /^\/reels(\/.*)?$/],
+   youtube: [/^\/$/],
+   reddit: [/^\/(best|hot|new|top|rising)?$/i, /^\/r\/(popular|all)(\/(best|hot|new|top|rising))?$/i],
+   twitter: [/^\/home$/],
+   github: [/^\/$/, /^\/dashboard$/],
+   linkedin: [/^\/feed$/],
+   threads: [/^\/$/],
+   tiktok: [/^\/$/, /^\/foryou$/],
+   snapchat: [/^\/$/, /^\/spotlight(\/.*)?$/, /^\/discover(\/.*)?$/],
+   pinterest: [/^\/$/],
+   tumblr: [/^\/dashboard(\/.*)?$/],
+   bluesky: [/^\/$/],
+}
+
+// TRUE IF THIS PATH IS ONE OF THE PLATFORM'S FEED PAGES
+export function isFeedPage(platformId, pathname) {
+   const patterns = FEED_PAGES[platformId]
+   if (!patterns) return false
+   const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") || "/" : pathname
+   return patterns.some((pattern) => pattern.test(path))
+}
