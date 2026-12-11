@@ -2,7 +2,7 @@
 
 **Silence the feeds. Reclaim your focus.**
 
-Hushdoom is a Chrome extension that helps you reclaim your focus by hiding the main feeds on social and entertainment sites. Choose which platforms to block, show optional motivational quotes on blocked pages, and add or import your own quotes, all without sending any data outside your browser.
+Hushdoom is a Chrome extension that helps you reclaim your focus by hiding the main feeds on social and entertainment sites. Choose which platforms to block, show optional motivational quotes on blocked pages, and add your own quotes, all without sending any data outside your browser.
 
 ---
 
@@ -17,7 +17,8 @@ Hushdoom is a Chrome extension that helps you reclaim your focus by hiding the m
 - **Block feeds on 13+ platforms** - Turn blocking on or off per site. When blocking is on, the main feed is hidden and replaced with an optional quote and a link to manage the extension.
 
 - **Motivational quotes on blocked pages** - Show a random quote (built-in or your own) where the feed would be. You can turn this on or off.
-- **Custom quotes** - Add quotes manually, import from CSV (with a `text,author` header), use built-in quotes, or mix. All stored locally in Chrome.
+- **Custom quotes** - Add your own quotes, use the built-in ones, or mix them. Custom quotes sync across your signed-in Chrome browsers.
+- **Back up and restore** - Export your settings and custom quotes to a JSON file from the About tab, and import them on another computer.
 - **Snooze** - Temporarily disable blocking for all sites (e.g. 15 min, 1 hour, 3 hours) without changing your settings.
 - **Privacy-first** - Uses only Chrome’s `storage` permission. No analytics, no external servers; everything stays in your browser.
 
@@ -47,7 +48,7 @@ Hushdoom is a Chrome extension that helps you reclaim your focus by hiding the m
 
 1. **Open the options page** - Click the extension icon and choose *Options*, or right‑click the icon → *Options*.
 2. **Sites** - Enable blocking for the platforms you want. The feed on those sites will be hidden when you visit them.
-3. **Quotes** - Toggle “Show quotes on blocked pages,” choose built-in or custom quotes, and add/import quotes as needed.
+3. **Quotes** - Toggle “Show quotes on blocked pages,” choose built-in or custom quotes, and add quotes as needed.
 4. **Snooze** - Use “Snooze All” to temporarily show feeds again for a set duration.
 5. On a **blocked page**, you’ll see the quote (if enabled) and a “Managed by Hushdoom - open extension” link.
 

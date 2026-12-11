@@ -7,6 +7,7 @@ import {
     EXTENSION_GITHUB_DISCUSSIONS_URL,
 } from "../constants/constants";
 import packageJson from "../../package.json";
+import Backup from "./Backup";
 
 export default function About() {
     return (
@@ -171,6 +172,8 @@ export default function About() {
                 </p>
 
             </section>
+
+            <Backup />
 
         </div>
     );
