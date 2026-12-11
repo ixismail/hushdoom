@@ -9,6 +9,23 @@ import {
    SNOOZED_PLATFORMS_STORAGE_KEY,
 } from "../constants/constants"
 
+// THE CONTENT SCRIPT IS EVENT-DRIVEN INSTEAD OF POLLING:
+// - SETTINGS ARE READ ONCE, THEN KEPT UP TO DATE WITH chrome.storage.onChanged
+// - WHILE BLOCKING, A MutationObserver RE-HIDES THE FEED WHEN THE PAGE RE-RENDERS IT
+// - A SINGLE TIMER RE-CHECKS WHEN THIS SITE'S SNOOZE ENDS
+
+const platformId = HOST_TO_ID[window.location.hostname]
+const feedSelector = platformId ? FEED_SELECTORS[platformId] : null
+
+let enabledPlatforms = []
+let snoozedPlatforms = []
+
+let observer = null
+let snoozeTimer = null
+let frameRequested = false
+
+const isExtensionAlive = () => !!chrome.runtime?.id
+
 function getOrCreateExtensionLink(feed) {
 
    const existing = document.querySelector(`[${EXTENSION_LINK_ATTR}]`)
@@ -24,48 +41,135 @@ function getOrCreateExtensionLink(feed) {
    return container
 }
 
-function checkAndHide() {
-   if (!chrome.runtime?.id) return
+// THE END TIME OF THIS SITE'S ACTIVE SNOOZE, OR 0 IF IT ISN'T SNOOZED
+function getSnoozeEnd() {
+   const now = Date.now()
+   return snoozedPlatforms
+      .filter((p) => p.platformId === platformId && p.until > now)
+      .reduce((latest, p) => Math.max(latest, p.until), 0)
+}
 
-   const hostname = window.location.hostname
-   const platformId = HOST_TO_ID[hostname]
+function shouldBlock() {
+   return enabledPlatforms.includes(platformId) && getSnoozeEnd() === 0
+}
 
-   if (!platformId) return
+// HIDE OR SHOW THE FEED BASED ON THE CACHED SETTINGS (NO STORAGE READS)
+function applyBlocking() {
+   if (!isExtensionAlive()) return stop()
 
-   chrome.storage.local.get([ENABLED_PLATFORMS_STORAGE_KEY, SNOOZED_PLATFORMS_STORAGE_KEY], (result) => {
+   const block = shouldBlock()
+   const feed = document.querySelector(feedSelector)
 
-      const enabledPlatforms = Array.isArray(result[ENABLED_PLATFORMS_STORAGE_KEY])
-         ? result[ENABLED_PLATFORMS_STORAGE_KEY]
-         : []
-
-      const snoozedPlatforms = Array.isArray(result[SNOOZED_PLATFORMS_STORAGE_KEY])
-         ? result[SNOOZED_PLATFORMS_STORAGE_KEY]
-         : []
-
-      const isSnoozed = snoozedPlatforms.some(
-         (p) => p.platformId === platformId && p.until > Date.now()
-      )
-
-      const feedSelector = FEED_SELECTORS[platformId]
-      if (!feedSelector) return
-
-      const feed = document.querySelector(feedSelector)
-      if (!feed) return
-
-      const isEnabled = enabledPlatforms.includes(platformId) && !isSnoozed
-
-      if (isEnabled) {
-         feed.style.display = "none"
-         getOrCreateExtensionLink(feed).style.display = ""
-      } else {
-         feed.style.display = ""
-         const linkEl = document.querySelector(`[${EXTENSION_LINK_ATTR}]`)
-         if (linkEl) linkEl.style.display = "none"
+   if (block) {
+      if (feed) {
+         if (feed.style.display !== "none") feed.style.display = "none"
+         const link = getOrCreateExtensionLink(feed)
+         if (link.style.display !== "") link.style.display = ""
       }
+      startObserving()
+   } else {
+      stopObserving()
+      if (feed && feed.style.display === "none") feed.style.display = ""
+      const link = document.querySelector(`[${EXTENSION_LINK_ATTR}]`)
+      if (link) link.style.display = "none"
+   }
+}
+
+// BATCH MANY DOM CHANGES INTO AT MOST ONE CHECK PER FRAME, BEFORE THE PAGE PAINTS
+function scheduleApply() {
+   if (frameRequested) return
+   frameRequested = true
+   requestAnimationFrame(() => {
+      frameRequested = false
+      applyBlocking()
    })
 }
 
-setInterval(() => {
-   if (!chrome.runtime?.id) return
-   checkAndHide();
-}, 1000);
+// ONLY WATCH THE PAGE WHILE THE FEED SHOULD BE HIDDEN, SO UNBLOCKED SITES COST NOTHING
+function startObserving() {
+   if (observer) return
+   observer = new MutationObserver(scheduleApply)
+   observer.observe(document.documentElement, { childList: true, subtree: true })
+}
+
+function stopObserving() {
+   if (!observer) return
+   observer.disconnect()
+   observer = null
+}
+
+// ONE TIMER FOR WHEN THIS SITE'S SNOOZE ENDS (NOT A LOOP)
+function scheduleSnoozeEnd() {
+   clearTimeout(snoozeTimer)
+   snoozeTimer = null
+
+   const snoozeEnd = getSnoozeEnd()
+   if (snoozeEnd === 0) return
+
+   snoozeTimer = setTimeout(() => {
+      snoozeTimer = null
+      applyBlocking()
+   }, snoozeEnd - Date.now() + 50)
+}
+
+function updateSettings(result) {
+   if ("enabled" in result) {
+      enabledPlatforms = Array.isArray(result.enabled) ? result.enabled : []
+   }
+   if ("snoozed" in result) {
+      snoozedPlatforms = Array.isArray(result.snoozed) ? result.snoozed : []
+   }
+   scheduleSnoozeEnd()
+   applyBlocking()
+}
+
+function handleStorageChange(changes, areaName) {
+   if (areaName !== "local") return
+   if (!isExtensionAlive()) return stop()
+
+   const update = {}
+   if (ENABLED_PLATFORMS_STORAGE_KEY in changes) {
+      update.enabled = changes[ENABLED_PLATFORMS_STORAGE_KEY].newValue
+   }
+   if (SNOOZED_PLATFORMS_STORAGE_KEY in changes) {
+      update.snoozed = changes[SNOOZED_PLATFORMS_STORAGE_KEY].newValue
+   }
+   if (Object.keys(update).length > 0) updateSettings(update)
+}
+
+// BACKGROUND TABS DELAY TIMERS, SO RE-CHECK WHEN THE TAB IS SHOWN AGAIN
+function handleVisibilityChange() {
+   if (document.visibilityState === "visible") applyBlocking()
+}
+
+// AFTER AN EXTENSION UPDATE THIS SCRIPT IS ORPHANED: REMOVE EVERY LISTENER AND TIMER
+function stop() {
+   stopObserving()
+   clearTimeout(snoozeTimer)
+   snoozeTimer = null
+   window.removeEventListener("popstate", applyBlocking)
+   document.removeEventListener("visibilitychange", handleVisibilityChange)
+   try {
+      chrome.storage?.onChanged?.removeListener(handleStorageChange)
+   } catch {
+      // THE EXTENSION CONTEXT IS ALREADY GONE
+   }
+}
+
+function start() {
+   if (!platformId || !feedSelector || !isExtensionAlive()) return
+
+   chrome.storage.onChanged.addListener(handleStorageChange)
+   window.addEventListener("popstate", applyBlocking)
+   document.addEventListener("visibilitychange", handleVisibilityChange)
+
+   chrome.storage.local.get([ENABLED_PLATFORMS_STORAGE_KEY, SNOOZED_PLATFORMS_STORAGE_KEY], (result) => {
+      if (!isExtensionAlive()) return stop()
+      updateSettings({
+         enabled: result[ENABLED_PLATFORMS_STORAGE_KEY],
+         snoozed: result[SNOOZED_PLATFORMS_STORAGE_KEY],
+      })
+   })
+}
+
+start()
