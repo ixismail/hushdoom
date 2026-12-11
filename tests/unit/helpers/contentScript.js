@@ -2,19 +2,43 @@
 import { vi } from "vitest"
 import { installFakeChrome, wait } from "./fakeChrome"
 
-// A FRAME FOR requestAnimationFrame-BATCHED WORK, PLUS A MARGIN
-export const frame = () => wait(40)
+let previousChrome = null
 
-export async function loadContentScript({ url = "https://www.youtube.com/", html = "", local = {}, sync = {}, beforeImport } = {}) {
+// THE PREVIOUS TEST'S SCRIPT IS STILL LISTENING ON THIS SHARED window/document. ORPHAN IT THE WAY
+// CHROME DOES AFTER AN UPDATE, AND LET IT NOTICE (popstate RUNS ITS CHECK), SO IT REMOVES ITSELF.
+// ONE MORE FRAME LETS AN ALREADY-REQUESTED requestAnimationFrame CHECK SEE THE ORPHANED STATE TOO,
+// INSTEAD OF RUNNING LATER AGAINST THE NEXT TEST'S (ALIVE) FAKE chrome.
+async function stopPreviousScript() {
+   if (!previousChrome) return
+   previousChrome.runtime.id = undefined
+   window.dispatchEvent(new PopStateEvent("popstate"))
+   await frame()
+   previousChrome = null
+}
+
+// ADVANCE TIME: INSTANTLY WHILE TIMERS ARE FAKED, OTHERWISE A REAL WAIT
+export const tick = (ms = 0) => (vi.isFakeTimers() ? vi.advanceTimersByTimeAsync(ms) : wait(ms))
+
+// A FRAME FOR requestAnimationFrame-BATCHED WORK, PLUS A MARGIN
+export const frame = () => tick(40)
+
+// fakeTimers: true -> setTimeout, setInterval, requestAnimationFrame AND Date ARE FAKED, STARTING AT `now`
+export async function loadContentScript({ url = "https://www.youtube.com/", html = "", local = {}, sync = {}, beforeImport, fakeTimers = false, now, settle = true } = {}) {
+   await stopPreviousScript()
+   vi.useRealTimers()
+   if (fakeTimers) vi.useFakeTimers(now === undefined ? undefined : { now })
+
    window.happyDOM.setURL(url)
    document.head.innerHTML = ""
    document.body.innerHTML = html
    const chrome = installFakeChrome({ local, sync })
+   previousChrome = chrome
    beforeImport?.(chrome)
 
    vi.resetModules()
    await import("../../../src/scripts/script.js")
-   await wait(10) // LET THE INITIAL SETTINGS READ RESOLVE
+   // settle: false STOPS BEFORE THE SETTINGS ARRIVE (WITH FAKE TIMERS), TO TEST WHAT HAPPENS AT document_start
+   if (settle) await tick(10)
 
    return chrome
 }
