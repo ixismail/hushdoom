@@ -26,4 +26,15 @@ export default defineConfig([
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
     },
   },
+  // PLAYWRIGHT TESTS AND CONFIG RUN IN NODE; THEIR `use` IS PLAYWRIGHT'S FIXTURE CALLBACK, NOT A
+  // REACT HOOK, AND CODE PASSED TO serviceWorker.evaluate() RUNS IN THE EXTENSION (chrome.*)
+  {
+    files: ['e2e/**/*.{js,mjs}', 'playwright.config.js', 'vitest.config.js'],
+    languageOptions: {
+      globals: { ...globals.node, ...globals.browser, chrome: 'readonly' },
+    },
+    rules: {
+      'react-hooks/rules-of-hooks': 'off',
+    },
+  },
 ])

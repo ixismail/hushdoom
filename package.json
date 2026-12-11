@@ -9,7 +9,10 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:e2e": "vite build && playwright test --project=features --project=timing",
+    "test:live": "vite build && playwright test --project=live",
+    "test:live:login": "node e2e/live/saveLogin.mjs"
   },
   "dependencies": {
     "@fontsource-variable/outfit": "^5.2.8",
