@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import { LuSettings } from "react-icons/lu";
 
 import ToogleButton from "../components/ToogleButton";
+import SnoozeGate from "../components/SnoozeGate";
 
 import { useSitesStore } from "../zustand/sites.store";
 import { useSnoozeStore } from "../zustand/snooze.store";
 import { useScheduleStore } from "../zustand/schedule.store";
+import { useSnoozeGateStore } from "../zustand/snoozeGate.store";
 
 import { PLATFORMS } from "../constants/plateforms";
 import { GET_PAGE_INFO_MESSAGE } from "../constants/constants";
@@ -32,6 +34,7 @@ export default function Popup() {
     const { loadEnabledPlatforms, enabledPlatforms } = useSitesStore();
     const { loadSnoozedPlatforms, snoozedPlatforms, setPlatformSnooze, clearPlatformSnooze } = useSnoozeStore();
     const { loadSchedule, schedule } = useScheduleStore();
+    const { loadPauseBeforeSnooze, requestSnooze } = useSnoozeGateStore();
 
     const [platformId, setPlatformId] = useState(undefined); // undefined = STILL CHECKING
     const [now, setNow] = useState(() => Date.now());
@@ -40,8 +43,9 @@ export default function Popup() {
         loadEnabledPlatforms();
         loadSnoozedPlatforms();
         loadSchedule();
+        loadPauseBeforeSnooze();
         getCurrentPlatformId().then(setPlatformId);
-    }, [loadEnabledPlatforms, loadSnoozedPlatforms, loadSchedule]);
+    }, [loadEnabledPlatforms, loadSnoozedPlatforms, loadSchedule, loadPauseBeforeSnooze]);
 
     const platform = PLATFORMS.find((p) => p.id === platformId);
     const isEnabled = platform ? enabledPlatforms.includes(platform.id) : false;
@@ -63,6 +67,8 @@ export default function Popup() {
 
     return (
         <div className="space-y-4">
+
+            <SnoozeGate />
 
             {/* HEADER */}
             <div className="flex items-center justify-between">
@@ -127,7 +133,10 @@ export default function Popup() {
                                     <div className="grid grid-cols-4 gap-2">
                                         {SNOOZE_DURATIONS.map(({ label, minutes }) => (
                                             <button key={label} type="button"
-                                                onClick={() => { setPlatformSnooze(platform.id, minutes); setNow(Date.now()); }}
+                                                onClick={() => requestSnooze({
+                                                    label: `${platform.name}, ${label}`,
+                                                    onConfirm: () => { setPlatformSnooze(platform.id, minutes); setNow(Date.now()); },
+                                                })}
                                                 className="py-2 rounded-lg bg-neutral-900/60 border border-neutral-700/50 text-xs text-neutral-300 hover:border-orange-500/40 hover:text-orange-300 transition-colors cursor-pointer">
                                                 {label}
                                             </button>

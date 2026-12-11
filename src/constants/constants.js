@@ -19,6 +19,7 @@ export const EXTENSION_CHROME_WEB_STORE_URL = "https://chromewebstore.google.com
 export const ENABLED_PLATFORMS_STORAGE_KEY = "hushdoom_enabled_platforms" // ARRAY OF STRINGS
 export const SNOOZED_PLATFORMS_STORAGE_KEY = "hushdoom_snoozed_platforms" // ARRAY OF OBJECTS: { platformId: string, until: number }
 export const HIDE_SHORT_VIDEOS_STORAGE_KEY = "hushdoom_hide_short_videos" // BOOLEAN: ALSO HIDE SHORTS AND REELS
+export const PAUSE_BEFORE_SNOOZE_STORAGE_KEY = "hushdoom_pause_before_snooze" // BOOLEAN, DEFAULT TRUE
 export const SCHEDULE_STORAGE_KEY = "hushdoom_schedule" // OBJECT: { enabled, days, start, end } (SEE utils/schedule.js)
 
 // QUOTES STORAGE KEYS

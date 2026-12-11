@@ -10,17 +10,20 @@ import QuickSnooze from "./components/QuickSnooze";
 import Schedule from "./components/Schedule";
 import AllQuotesModal from "./components/AllQuotesModal";
 import AddNewQuoteModal from "./components/AddNewQuoteModal";
+import SnoozeGate from "./components/SnoozeGate";
 
 import { useSitesStore } from "./zustand/sites.store";
 import { useQuotesStore } from "./zustand/quotes.store";
 import { useSnoozeStore } from "./zustand/snooze.store";
 import { useScheduleStore } from "./zustand/schedule.store";
+import { useSnoozeGateStore } from "./zustand/snoozeGate.store";
 import { useHushdoomStore } from "./zustand/hushdoom.store";
 
 export default function App() {
 
     const { loadSnoozedPlatforms } = useSnoozeStore();
     const { loadSchedule } = useScheduleStore();
+    const { loadPauseBeforeSnooze } = useSnoozeGateStore();
     const { loadCustomQuotesAndSettings } = useQuotesStore();
     const { activeTab, setTotalSitesEnabled } = useHushdoomStore();
     const { enabledPlatforms, loadEnabledPlatforms } = useSitesStore();
@@ -35,10 +38,11 @@ export default function App() {
         loadSnoozedPlatforms();
     }, [loadSnoozedPlatforms]);
 
-    // LOAD THE BLOCKING SCHEDULE FROM THE BROWSER STORAGE ON APP LOAD
+    // LOAD THE BLOCKING SCHEDULE AND THE "PAUSE BEFORE SNOOZING" SETTING ON APP LOAD
     useEffect(() => {
         loadSchedule();
-    }, [loadSchedule]);
+        loadPauseBeforeSnooze();
+    }, [loadSchedule, loadPauseBeforeSnooze]);
 
     // LOAD CUSTOM QUOTES AND QUOTES RELATED SETTINGS FROM THE BROWSER STORAGE ON APP LOAD
     useEffect(() => {
@@ -60,6 +64,8 @@ export default function App() {
             <AddNewQuoteModal />
 
             <AllQuotesModal />
+
+            <SnoozeGate />
 
             <main className="relative max-w-3xl mx-auto">
                 {activeTab === "sites" && <Sites />}
