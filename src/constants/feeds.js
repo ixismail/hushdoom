@@ -93,6 +93,34 @@ export const FEED_PAGES = {
    bluesky: [/^\/$/],
 }
 
+// SIGNED-OUT PAGES AT A FEED ADDRESS. SOME SITES SHOW A SIGN-IN OR LANDING PAGE AT THE SAME
+// ADDRESS AS THE FEED, INSIDE THE ELEMENT THE FEED SELECTOR MATCHES (e.g. facebook.com/ SIGNED
+// OUT). HIDING IT WOULD STOP THE USER FROM SIGNING IN, SO THESE PAGES ARE NEVER HIDDEN:
+// - ON EVERY PLATFORM, WHEN THE MATCHED ELEMENT CONTAINS A PASSWORD FIELD (A SIGN-IN FORM)
+// - WHEN THE PAGE HAS ONE OF THE PLATFORM'S SIGNED-OUT MARKERS BELOW
+const SIGN_IN_FIELD = "input[type='password']"
+export const SIGNED_OUT_SELECTORS = {
+   facebook: "#login_form",
+   instagram: "#login_form",
+   pinterest: "#mweb-unauth-container, [data-test-id='unauth-header']",
+}
+
+// TRUE IF THIS IS A SIGN-IN OR LANDING PAGE RATHER THAN THE FEED (feed: THE MATCHED ELEMENT, IF ANY)
+export function isSignedOutPage(platformId, feed, doc = document) {
+   if (feed?.querySelector(SIGN_IN_FIELD)) return true
+   const marker = SIGNED_OUT_SELECTORS[platformId]
+   return !!marker && !!doc.querySelector(marker)
+}
+
+// THE CSS RULE THAT HIDES THE FEED BEFORE THE CONTENT SCRIPT HAS ITS SETTINGS (SEE earlyHide.js).
+// :has() KEEPS IT OFF SIGNED-OUT PAGES, AND RE-CHECKS AS THE PAGE LOADS.
+export function getEarlyHideRule(platformId) {
+   const marker = SIGNED_OUT_SELECTORS[platformId]
+   const prefix = marker ? `html:not(:has(${marker})) ` : ""
+   const selectors = FEED_SELECTORS[platformId].split(",").map((s) => `${prefix}${s.trim()}:not(:has(${SIGN_IN_FIELD}))`)
+   return `${selectors.join(",\n")} { display: none !important; }`
+}
+
 // TRUE IF THIS PATH IS ONE OF THE PLATFORM'S FEED PAGES
 export function isFeedPage(platformId, pathname) {
    const patterns = FEED_PAGES[platformId]

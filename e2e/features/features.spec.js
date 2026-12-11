@@ -164,3 +164,38 @@ test.describe("Shorts and Reels", () => {
       await expect(page.locator("#home")).toBeVisible()
    })
 })
+
+test.describe("sign-in and landing pages at a feed address", () => {
+   test("Facebook signed out: the login form stays visible; signed in, the feed is hidden", async ({ context, page, storage }) => {
+      await storage.set({ [ENABLED]: ["facebook"] })
+      let signedIn = false
+      await serveFakeSites(context, {
+         "https://www.facebook.com/": () => signedIn
+            ? fakePage("facebook")
+            : fakePage("facebook", { withFeed: false, body: `<div role="main" id="login-page"><form id="login_form"><input name="email"><input type="password" name="pass"><button>Log in</button></form></div>` }),
+      })
+      await page.goto("https://www.facebook.com/")
+      await expect(page.locator("style[data-hushdoom-early-hide]")).toHaveCount(0)
+      await expect(page.locator("#login-page input[type=password]")).toBeVisible()
+      await page.waitForTimeout(9000) // LONGER THAN THE "FEED NOT FOUND" DELAY
+      await expect(page.locator("#hushdoom-feed-not-found")).toHaveCount(0)
+      await expect(page.locator("[data-hushdoom-extension-link]")).toHaveCount(0)
+
+      signedIn = true
+      await page.reload()
+      await expect.poll(() => feedState(page)).toMatchObject({ feedHidden: true, card: true })
+   })
+
+   test("Pinterest signed out: the landing page stays visible", async ({ context, page, storage }) => {
+      await storage.set({ [ENABLED]: ["pinterest"] })
+      await serveFakeSites(context, {
+         "https://www.pinterest.com/": fakePage("pinterest", {
+            withFeed: false,
+            body: `<div data-test-id="unauth-header">Log in</div><div id="mweb-unauth-container" role="main">Landing page</div>`,
+         }),
+      })
+      await page.goto("https://www.pinterest.com/")
+      await expect(page.locator("style[data-hushdoom-early-hide]")).toHaveCount(0)
+      await expect(page.getByText("Landing page")).toBeVisible()
+   })
+})

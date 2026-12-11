@@ -2,7 +2,9 @@
 import { describe, expect, test } from "vitest"
 import manifest from "../../manifest.json"
 import { PLATFORMS } from "../../src/constants/plateforms"
-import { FEED_PAGES, FEED_SELECTORS, HOST_TO_ID, SHORT_VIDEO_SELECTORS, getShortsRedirect, isFeedPage } from "../../src/constants/feeds"
+import {
+   FEED_PAGES, FEED_SELECTORS, HOST_TO_ID, SHORT_VIDEO_SELECTORS, getEarlyHideRule, getShortsRedirect, isFeedPage, isSignedOutPage,
+} from "../../src/constants/feeds"
 
 const platformIds = PLATFORMS.map((p) => p.id)
 
@@ -140,5 +142,33 @@ describe("YouTube Shorts redirect", () => {
       expect(getShortsRedirect("youtube", "/watch")).toBeNull()
       expect(getShortsRedirect("youtube", "/shorts/")).toBeNull()
       expect(getShortsRedirect("instagram", "/shorts/abc")).toBeNull()
+   })
+})
+
+describe("signed-out pages", () => {
+   test("the early-hide rule is valid CSS for every platform", () => {
+      for (const id of Object.keys(FEED_SELECTORS)) {
+         const rule = getEarlyHideRule(id)
+         const selector = rule.slice(0, rule.indexOf("{")).trim()
+         expect(() => document.querySelector(selector), id).not.toThrow()
+      }
+   })
+
+   test("platforms with a signed-out marker include it in the rule", () => {
+      expect(getEarlyHideRule("facebook")).toBe(
+         "html:not(:has(#login_form)) [role='main']:not(:has(input[type='password'])) { display: none !important; }",
+      )
+      expect(getEarlyHideRule("reddit").split(",\n")).toHaveLength(2) // ONE PART PER SELECTOR IN THE LIST
+   })
+
+   test("isSignedOutPage", () => {
+      document.body.innerHTML = `<div id="feed"><input type="password"></div>`
+      expect(isSignedOutPage("youtube", document.querySelector("#feed"))).toBe(true)
+      document.body.innerHTML = `<div id="feed">posts</div>`
+      expect(isSignedOutPage("youtube", document.querySelector("#feed"))).toBe(false)
+      expect(isSignedOutPage("youtube", null)).toBe(false)
+      document.body.innerHTML = `<header data-test-id="unauth-header"></header>`
+      expect(isSignedOutPage("pinterest", null)).toBe(true)
+      expect(isSignedOutPage("youtube", null)).toBe(false)
    })
 })

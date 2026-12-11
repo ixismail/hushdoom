@@ -119,7 +119,7 @@ describe("feed pages only", () => {
 describe("hiding before the feed appears (document_start)", () => {
    test("a CSS rule hides the feed before the settings have loaded", async () => {
       await loadContentScript({ html: "", local: { [ENABLED]: ["youtube"] }, fakeTimers: true, settle: false })
-      expect(earlyHideStyle().textContent).toBe("#contents { display: none !important; }")
+      expect(earlyHideStyle().textContent).toBe("#contents:not(:has(input[type='password'])) { display: none !important; }")
 
       document.body.innerHTML = youtubeHome // THE PAGE PAINTS ITS FEED BEFORE SETTINGS ARRIVE
       expect(isHidden(feed())).toBe(true)
@@ -309,5 +309,53 @@ describe("Shorts and Reels", () => {
       expect(isHidden($("#home"))).toBe(false)
       expect(isHidden($("#post"))).toBe(false)
       expect(isHidden($("main"))).toBe(false)
+   })
+})
+
+describe("sign-in and landing pages at a feed address", () => {
+   const facebookLogin = `<div role="main"><form id="login_form"><input name="email"><input type="password" name="pass"></form></div>`
+   const facebookFeed = `<div role="main"><article>post</article></div>`
+   const main = () => $("[role=main]")
+
+   test("Facebook signed out: the login form is not hidden, and no 'feed not found' notice", async () => {
+      await loadContentScript({ url: "https://www.facebook.com/", html: facebookLogin, local: { [ENABLED]: ["facebook"] }, fakeTimers: true })
+      expect(main().style.display).toBe("")
+      expect(isHidden(main())).toBe(false)
+      expect(card()).toBeNull()
+      await tick(9000)
+      expect(feedNotFoundNotice()).toBeNull()
+   })
+
+   test("Facebook signed in: the feed is still hidden", async () => {
+      await loadContentScript({ url: "https://www.facebook.com/", html: facebookFeed, local: { [ENABLED]: ["facebook"] } })
+      expect(main().style.display).toBe("none")
+      expect(card()).toBeTruthy()
+   })
+
+   test("a sign-in form that appears later brings the page back", async () => {
+      await loadContentScript({ url: "https://www.facebook.com/", html: facebookFeed, local: { [ENABLED]: ["facebook"] }, fakeTimers: true })
+      expect(main().style.display).toBe("none")
+      main().insertAdjacentHTML("beforeend", `<input type="password">`) // e.g. "SESSION EXPIRED, LOG IN AGAIN"
+      await frame()
+      expect(main().style.display).toBe("")
+      expect(card().style.display).toBe("none")
+   })
+
+   test("Pinterest signed out: the landing page is not hidden", async () => {
+      await loadContentScript({
+         url: "https://www.pinterest.com/",
+         html: `<div data-test-id="unauth-header">Log in</div><div id="mweb-unauth-container" role="main">Landing</div>`,
+         local: { [ENABLED]: ["pinterest"] },
+      })
+      expect(main().style.display).toBe("")
+      expect(card()).toBeNull()
+   })
+
+   test("the early CSS rule leaves sign-in pages alone", async () => {
+      await loadContentScript({ url: "https://www.facebook.com/", local: { [ENABLED]: ["facebook"] }, fakeTimers: true, settle: false })
+      document.body.innerHTML = facebookLogin
+      expect(isHidden(main())).toBe(false)
+      document.body.innerHTML = facebookFeed
+      expect(isHidden(main())).toBe(true)
    })
 })

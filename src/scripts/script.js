@@ -1,4 +1,6 @@
-import { FEED_SELECTORS, HOST_TO_ID, SHORT_VIDEO_SELECTORS, getShortsRedirect, isFeedPage } from "../constants/feeds"
+import {
+   FEED_SELECTORS, HOST_TO_ID, SHORT_VIDEO_SELECTORS, getEarlyHideRule, getShortsRedirect, isFeedPage, isSignedOutPage,
+} from "../constants/feeds"
 import { isPageDark } from "../utils/pageTheme"
 import { isWithinSchedule, msUntilScheduleChange } from "../utils/schedule"
 
@@ -89,7 +91,7 @@ function addEarlyHideStyle() {
 
    const style = document.createElement("style")
    style.setAttribute(EARLY_HIDE_STYLE_ATTR, "")
-   style.textContent = `${feedSelector} { display: none !important; }`
+   style.textContent = getEarlyHideRule(platformId)
    root.appendChild(style)
 }
 
@@ -110,10 +112,15 @@ function isSiteActive() {
    return enabledPlatforms.includes(platformId) && getSnoozeEnd() === 0 && isWithinSchedule(schedule)
 }
 
-// RETURNS TRUE IF THE FEED WAS FOUND
+// HIDE THE FEED. RETURNS "hidden", "missing" (NOT ON THE PAGE YET, OR THE SELECTOR IS BROKEN)
+// OR "signed-out" (A SIGN-IN OR LANDING PAGE AT THE FEED'S ADDRESS, WHICH STAYS VISIBLE)
 function hideFeed() {
    const feed = document.querySelector(feedSelector)
-   if (!feed) return false
+   if (isSignedOutPage(platformId, feed)) {
+      showFeed()
+      return "signed-out"
+   }
+   if (!feed) return "missing"
 
    // MARK WHAT WE HIDE, SO ONLY THAT IS RESTORED LATER
    if (!feed.hasAttribute(HIDDEN_FEED_ATTR)) feed.setAttribute(HIDDEN_FEED_ATTR, "")
@@ -128,7 +135,7 @@ function hideFeed() {
 
    const link = getOrCreateExtensionLink(feed)
    if (link.style.display !== "") link.style.display = ""
-   return true
+   return "hidden"
 }
 
 function showFeed() {
@@ -190,8 +197,8 @@ function applyBlocking() {
    }
 
    if (active && isFeedPage(platformId, window.location.pathname)) {
-      if (hideFeed()) clearFeedNotFound()
-      else scheduleFeedNotFoundCheck()
+      if (hideFeed() === "missing") scheduleFeedNotFoundCheck()
+      else clearFeedNotFound()
    } else {
       showFeed()
       clearFeedNotFound()
@@ -208,6 +215,7 @@ function scheduleFeedNotFoundCheck() {
       const stillMissing = isSiteActive()
          && isFeedPage(platformId, window.location.pathname)
          && !document.querySelector(feedSelector)
+         && !isSignedOutPage(platformId, null)
       if (stillMissing && isExtensionAlive()) showFeedNotFound()
    }, FEED_NOT_FOUND_DELAY_MS)
 }
