@@ -71,10 +71,6 @@ export const HOST_TO_ID = {
    "www.pinterest.com": "pinterest",
    "pinterest.com": "pinterest",
 
-   // Reddit
-   "www.reddit.com": "reddit",
-   "reddit.com": "reddit",
-
    // Tumblr
    "www.tumblr.com": "tumblr",
    "tumblr.com": "tumblr",
@@ -88,7 +84,7 @@ export const FEED_SELECTORS = {
    facebook: "[role='main']",
    instagram: "main",
    youtube: "#contents",
-   reddit: ".ListingLayout-outerContainer",
+   reddit: "#subgrid-container, .ListingLayout-outerContainer", // CURRENT LAYOUT, OLDER REDESIGN LAYOUT
    twitter: "[data-testid='primaryColumn']",
    github: "#dashboard",
    linkedin: `[data-testid="mainFeed"]`,
@@ -96,7 +92,6 @@ export const FEED_SELECTORS = {
    tiktok: "#main-content-homepage_hot",
    snapchat: "#root",
    pinterest: "[role='main']",
-   reddit: "#subgrid-container",
    tumblr: "div._3xgk.Ril26",
    bluesky: "div.css-g5y9jx.r-sa2ff0",
 }
