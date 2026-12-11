@@ -1,5 +1,6 @@
 import { FEED_SELECTORS, HOST_TO_ID, isFeedPage } from "../constants/feeds"
 import { isPageDark } from "../utils/pageTheme"
+import { isWithinSchedule, msUntilScheduleChange } from "../utils/schedule"
 
 // REACT AND THE QUOTE CARD ARE IMPORTED LAZILY (SEE mountCard) SO THIS SCRIPT CAN START
 // AT document_start WITHOUT WAITING FOR THE REACT BUNDLE TO LOAD
@@ -9,12 +10,13 @@ import {
    GET_PAGE_INFO_MESSAGE,
    ENABLED_PLATFORMS_STORAGE_KEY,
    SNOOZED_PLATFORMS_STORAGE_KEY,
+   SCHEDULE_STORAGE_KEY,
 } from "../constants/constants"
 
 // THE CONTENT SCRIPT IS EVENT-DRIVEN INSTEAD OF POLLING:
 // - SETTINGS ARE READ ONCE, THEN KEPT UP TO DATE WITH chrome.storage.onChanged
 // - WHILE THE SITE IS ACTIVE, A MutationObserver RE-HIDES THE FEED WHEN THE PAGE RE-RENDERS IT
-// - A SINGLE TIMER RE-CHECKS WHEN THIS SITE'S SNOOZE ENDS
+// - A SINGLE TIMER RE-CHECKS WHEN THIS SITE'S SNOOZE ENDS, AND ANOTHER WHEN THE SCHEDULE STARTS OR ENDS
 // THE FEED IS ONLY HIDDEN ON FEED PAGES (FEED_PAGES), NEVER ON PROFILES, SEARCH OR MESSAGES.
 // ON A FEED PAGE, A CSS RULE HIDES THE FEED FROM THE VERY START OF THE PAGE LOAD, SO IT NEVER FLASHES.
 
@@ -26,10 +28,12 @@ const feedSelector = platformId ? FEED_SELECTORS[platformId] : null
 
 let enabledPlatforms = []
 let snoozedPlatforms = []
+let schedule = null // null = NO SCHEDULE: HIDE AT ALL TIMES
 let isHidingFeed = false
 
 let observer = null
 let snoozeTimer = null
+let scheduleTimer = null
 let frameRequested = false
 
 // "FEED NOT FOUND" NOTICE: SHOWN WHEN THE SELECTOR STILL MATCHES NOTHING SOME TIME AFTER
@@ -96,9 +100,9 @@ function getSnoozeEnd() {
       .reduce((latest, p) => Math.max(latest, p.until), 0)
 }
 
-// THE SITE IS SWITCHED ON AND NOT SNOOZED (THE FEED IS HIDDEN WHEN ON A FEED PAGE)
+// THE SITE IS SWITCHED ON, NOT SNOOZED, AND INSIDE THE SCHEDULE (THE FEED IS HIDDEN WHEN ON A FEED PAGE)
 function isSiteActive() {
-   return enabledPlatforms.includes(platformId) && getSnoozeEnd() === 0
+   return enabledPlatforms.includes(platformId) && getSnoozeEnd() === 0 && isWithinSchedule(schedule)
 }
 
 // RETURNS TRUE IF THE FEED WAS FOUND
@@ -269,12 +273,34 @@ function scheduleSnoozeEnd() {
    }, snoozeEnd - Date.now() + 50)
 }
 
+// ONE TIMER FOR WHEN THE SCHEDULE NEXT STARTS OR ENDS. IT IS CAPPED AT A MINUTE SO A
+// SLEEPING COMPUTER OR A CLOCK CHANGE CAN'T LEAVE THE PAGE IN THE WRONG STATE FOR LONG.
+const MAX_SCHEDULE_TIMER_MS = 60 * 1000
+
+function scheduleNextScheduleCheck() {
+   clearTimeout(scheduleTimer)
+   scheduleTimer = null
+
+   const ms = msUntilScheduleChange(schedule)
+   if (ms === null) return
+
+   scheduleTimer = setTimeout(() => {
+      scheduleTimer = null
+      applyBlocking()
+      scheduleNextScheduleCheck()
+   }, Math.min(ms + 50, MAX_SCHEDULE_TIMER_MS))
+}
+
 function updateSettings(result) {
    if ("enabled" in result) {
       enabledPlatforms = Array.isArray(result.enabled) ? result.enabled : []
    }
    if ("snoozed" in result) {
       snoozedPlatforms = Array.isArray(result.snoozed) ? result.snoozed : []
+   }
+   if ("schedule" in result) {
+      schedule = result.schedule ?? null
+      scheduleNextScheduleCheck()
    }
    scheduleSnoozeEnd()
    applyBlocking()
@@ -290,6 +316,9 @@ function handleStorageChange(changes, areaName) {
    }
    if (SNOOZED_PLATFORMS_STORAGE_KEY in changes) {
       update.snoozed = changes[SNOOZED_PLATFORMS_STORAGE_KEY].newValue
+   }
+   if (SCHEDULE_STORAGE_KEY in changes) {
+      update.schedule = changes[SCHEDULE_STORAGE_KEY].newValue
    }
    if (Object.keys(update).length > 0) updateSettings(update)
 }
@@ -311,6 +340,8 @@ function stop() {
    clearFeedNotFound()
    clearTimeout(snoozeTimer)
    snoozeTimer = null
+   clearTimeout(scheduleTimer)
+   scheduleTimer = null
    window.removeEventListener("popstate", applyBlocking)
    document.removeEventListener("visibilitychange", handleVisibilityChange)
    try {
@@ -333,11 +364,12 @@ function start() {
    window.addEventListener("popstate", applyBlocking)
    document.addEventListener("visibilitychange", handleVisibilityChange)
 
-   chrome.storage.local.get([ENABLED_PLATFORMS_STORAGE_KEY, SNOOZED_PLATFORMS_STORAGE_KEY], (result) => {
+   chrome.storage.local.get([ENABLED_PLATFORMS_STORAGE_KEY, SNOOZED_PLATFORMS_STORAGE_KEY, SCHEDULE_STORAGE_KEY], (result) => {
       if (!isExtensionAlive()) return stop()
       updateSettings({
          enabled: result[ENABLED_PLATFORMS_STORAGE_KEY],
          snoozed: result[SNOOZED_PLATFORMS_STORAGE_KEY],
+         schedule: result[SCHEDULE_STORAGE_KEY],
       })
    })
 }

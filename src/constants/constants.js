@@ -18,6 +18,7 @@ export const EXTENSION_CHROME_WEB_STORE_URL = "https://chromewebstore.google.com
 // ENABLED PLATFORMS STORAGE KEY
 export const ENABLED_PLATFORMS_STORAGE_KEY = "hushdoom_enabled_platforms" // ARRAY OF STRINGS
 export const SNOOZED_PLATFORMS_STORAGE_KEY = "hushdoom_snoozed_platforms" // ARRAY OF OBJECTS: { platformId: string, until: number }
+export const SCHEDULE_STORAGE_KEY = "hushdoom_schedule" // OBJECT: { enabled, days, start, end } (SEE utils/schedule.js)
 
 // QUOTES STORAGE KEYS
 export const CUSTOM_QUOTES_STORAGE_KEY = "hushdoom_custom_quotes" // OLD FORMAT, ONLY READ FOR MIGRATION: ARRAY OF OBJECTS: { text: string, author: string }

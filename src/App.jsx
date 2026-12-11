@@ -7,17 +7,20 @@ import Quotes from "./components/Quotes";
 import Footer from "./components/Footer";
 import Navigation from "./components/Navigation";
 import QuickSnooze from "./components/QuickSnooze";
+import Schedule from "./components/Schedule";
 import AllQuotesModal from "./components/AllQuotesModal";
 import AddNewQuoteModal from "./components/AddNewQuoteModal";
 
 import { useSitesStore } from "./zustand/sites.store";
 import { useQuotesStore } from "./zustand/quotes.store";
 import { useSnoozeStore } from "./zustand/snooze.store";
+import { useScheduleStore } from "./zustand/schedule.store";
 import { useHushdoomStore } from "./zustand/hushdoom.store";
 
 export default function App() {
 
     const { loadSnoozedPlatforms } = useSnoozeStore();
+    const { loadSchedule } = useScheduleStore();
     const { loadCustomQuotesAndSettings } = useQuotesStore();
     const { activeTab, setTotalSitesEnabled } = useHushdoomStore();
     const { enabledPlatforms, loadEnabledPlatforms } = useSitesStore();
@@ -31,6 +34,11 @@ export default function App() {
     useEffect(() => {
         loadSnoozedPlatforms();
     }, [loadSnoozedPlatforms]);
+
+    // LOAD THE BLOCKING SCHEDULE FROM THE BROWSER STORAGE ON APP LOAD
+    useEffect(() => {
+        loadSchedule();
+    }, [loadSchedule]);
 
     // LOAD CUSTOM QUOTES AND QUOTES RELATED SETTINGS FROM THE BROWSER STORAGE ON APP LOAD
     useEffect(() => {
@@ -57,6 +65,8 @@ export default function App() {
                 {activeTab === "sites" && <Sites />}
 
                 {activeTab === "quick-snooze" && <QuickSnooze />}
+
+                {activeTab === "schedule" && <Schedule />}
 
                 {activeTab === "quotes" && <Quotes />}
 

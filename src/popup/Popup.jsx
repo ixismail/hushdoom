@@ -5,11 +5,13 @@ import ToogleButton from "../components/ToogleButton";
 
 import { useSitesStore } from "../zustand/sites.store";
 import { useSnoozeStore } from "../zustand/snooze.store";
+import { useScheduleStore } from "../zustand/schedule.store";
 
 import { PLATFORMS } from "../constants/plateforms";
 import { GET_PAGE_INFO_MESSAGE } from "../constants/constants";
 import { SNOOZE_DURATIONS } from "../constants/snoozeDurations";
 import { formatRemainingSnooze } from "../utils/formatRemainingSnooze";
+import { isWithinSchedule } from "../utils/schedule";
 
 // ASK THE CONTENT SCRIPT IN THE ACTIVE TAB WHICH PLATFORM IT IS ON. THIS NEEDS NO EXTRA
 // PERMISSIONS: CONTENT SCRIPTS ONLY RUN ON SUPPORTED SITES, SO NO ANSWER MEANS "NOT SUPPORTED"
@@ -29,6 +31,7 @@ export default function Popup() {
 
     const { loadEnabledPlatforms, enabledPlatforms } = useSitesStore();
     const { loadSnoozedPlatforms, snoozedPlatforms, setPlatformSnooze, clearPlatformSnooze } = useSnoozeStore();
+    const { loadSchedule, schedule } = useScheduleStore();
 
     const [platformId, setPlatformId] = useState(undefined); // undefined = STILL CHECKING
     const [now, setNow] = useState(() => Date.now());
@@ -36,13 +39,15 @@ export default function Popup() {
     useEffect(() => {
         loadEnabledPlatforms();
         loadSnoozedPlatforms();
+        loadSchedule();
         getCurrentPlatformId().then(setPlatformId);
-    }, [loadEnabledPlatforms, loadSnoozedPlatforms]);
+    }, [loadEnabledPlatforms, loadSnoozedPlatforms, loadSchedule]);
 
     const platform = PLATFORMS.find((p) => p.id === platformId);
     const isEnabled = platform ? enabledPlatforms.includes(platform.id) : false;
     const snoozedUntil = snoozedPlatforms.find((p) => p.platformId === platformId)?.until;
     const isSnoozed = snoozedUntil != null && snoozedUntil > now;
+    const outsideSchedule = !isWithinSchedule(schedule, new Date(now));
 
     // UPDATE THE CLOCK EVERY SECOND WHILE SNOOZED SO THE COUNTDOWN (AND ITS END) SHOWS
     useEffect(() => {
@@ -98,7 +103,8 @@ export default function Popup() {
                                 <div className="font-semibold">{platform.name}</div>
                                 <div className="text-xs text-neutral-400">
                                     {!isEnabled && "Feed visible"}
-                                    {isEnabled && !isSnoozed && "Feed hidden"}
+                                    {isEnabled && !isSnoozed && !outsideSchedule && "Feed hidden"}
+                                    {isEnabled && !isSnoozed && outsideSchedule && "Feed visible · outside your schedule"}
                                     {isEnabled && isSnoozed && (
                                         <span className="text-orange-400">Snoozed · {formatRemainingSnooze(snoozedUntil)} left</span>
                                     )}
@@ -108,7 +114,7 @@ export default function Popup() {
                         <ToogleButton id={platform.id} />
                     </div>
 
-                    {isEnabled && (
+                    {isEnabled && !(outsideSchedule && !isSnoozed) && (
                         <div className="space-y-2">
                             {isSnoozed ? (
                                 <button type="button" onClick={() => clearPlatformSnooze(platform.id)}
