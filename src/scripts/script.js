@@ -6,6 +6,7 @@ import { isPageDark } from "../utils/pageTheme"
 import {
    EXTENSION_LINK_ATTR,
    EXTENSION_GITHUB_ISSUES_URL,
+   GET_PAGE_INFO_MESSAGE,
    ENABLED_PLATFORMS_STORAGE_KEY,
    SNOOZED_PLATFORMS_STORAGE_KEY,
 } from "../constants/constants"
@@ -293,6 +294,12 @@ function handleStorageChange(changes, areaName) {
    if (Object.keys(update).length > 0) updateSettings(update)
 }
 
+// THE TOOLBAR POPUP ASKS WHICH PLATFORM THIS TAB IS ON (SO IT NEEDS NO "tabs" PERMISSION)
+function handleRuntimeMessage(message, sender, sendResponse) {
+   if (message?.type !== GET_PAGE_INFO_MESSAGE) return
+   sendResponse({ platformId })
+}
+
 // BACKGROUND TABS DELAY TIMERS, SO RE-CHECK WHEN THE TAB IS SHOWN AGAIN
 function handleVisibilityChange() {
    if (document.visibilityState === "visible") applyBlocking()
@@ -308,6 +315,7 @@ function stop() {
    document.removeEventListener("visibilitychange", handleVisibilityChange)
    try {
       chrome.storage?.onChanged?.removeListener(handleStorageChange)
+      chrome.runtime?.onMessage?.removeListener(handleRuntimeMessage)
    } catch {
       // THE EXTENSION CONTEXT IS ALREADY GONE
    }
@@ -321,6 +329,7 @@ function start() {
    if (isFeedPage(platformId, window.location.pathname)) addEarlyHideStyle()
 
    chrome.storage.onChanged.addListener(handleStorageChange)
+   chrome.runtime.onMessage.addListener(handleRuntimeMessage)
    window.addEventListener("popstate", applyBlocking)
    document.addEventListener("visibilitychange", handleVisibilityChange)
 
