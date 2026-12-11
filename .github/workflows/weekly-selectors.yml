@@ -1,0 +1,89 @@
+# EVERY MONDAY: VISIT THE REAL SITES AND CHECK THAT EACH FEED SELECTOR STILL WORKS.
+# ON FAILURE, OPEN (OR COMMENT ON) AN ISSUE LABELLED "broken-selector".
+# SIGNED-IN SESSIONS ARE OPTIONAL REPOSITORY SECRETS NAMED E2E_AUTH_<SITE> (SEE README, "Testing").
+name: Weekly selector check
+
+on:
+  schedule:
+    - cron: "0 6 * * 1" # MONDAYS 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: weekly-selectors
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Check the feed selectors on the real sites
+        id: live
+        run: npm run test:live
+        env:
+          E2E_AUTH_THREADS: ${{ secrets.E2E_AUTH_THREADS }}
+          E2E_AUTH_TUMBLR: ${{ secrets.E2E_AUTH_TUMBLR }}
+          E2E_AUTH_BLUESKY: ${{ secrets.E2E_AUTH_BLUESKY }}
+          E2E_AUTH_YOUTUBE: ${{ secrets.E2E_AUTH_YOUTUBE }}
+          E2E_AUTH_REDDIT: ${{ secrets.E2E_AUTH_REDDIT }}
+          E2E_AUTH_TIKTOK: ${{ secrets.E2E_AUTH_TIKTOK }}
+          E2E_AUTH_SNAPCHAT: ${{ secrets.E2E_AUTH_SNAPCHAT }}
+          E2E_AUTH_TWITTER: ${{ secrets.E2E_AUTH_TWITTER }}
+          E2E_AUTH_INSTAGRAM: ${{ secrets.E2E_AUTH_INSTAGRAM }}
+          E2E_AUTH_FACEBOOK: ${{ secrets.E2E_AUTH_FACEBOOK }}
+          E2E_AUTH_LINKEDIN: ${{ secrets.E2E_AUTH_LINKEDIN }}
+          E2E_AUTH_GITHUB: ${{ secrets.E2E_AUTH_GITHUB }}
+          E2E_AUTH_PINTEREST: ${{ secrets.E2E_AUTH_PINTEREST }}
+
+      - name: Write the summary
+        if: always()
+        run: |
+          if [ -f test-results/results.json ]; then
+            node e2e/live/summary.mjs test-results/results.json > live-summary.md
+          else
+            echo "The live check didn't produce a report; see the job log." > live-summary.md
+          fi
+          cat live-summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      # SCREENSHOTS OF EVERY SITE (PASSED OR NOT) ARE IN THE HTML REPORT
+      - name: Upload the Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-report
+          path: playwright-report
+          retention-days: 30
+
+      - name: Open or update the "broken-selector" issue
+        if: failure() && steps.live.outcome == 'failure'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require("fs")
+            const summary = fs.readFileSync("live-summary.md", "utf8")
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`
+            const body = `${summary}\n\nRun: ${runUrl} (the \`live-report\` artifact has a screenshot of each site).`
+            const label = "broken-selector"
+            await github.rest.issues.createLabel({ ...context.repo, name: label, color: "d93f0b" }).catch(() => {})
+            const { data: open } = await github.rest.issues.listForRepo({ ...context.repo, state: "open", labels: label })
+            if (open.length) {
+              await github.rest.issues.createComment({ ...context.repo, issue_number: open[0].number, body })
+            } else {
+              await github.rest.issues.create({ ...context.repo, title: "Weekly check: a feed selector looks broken", labels: [label], body })
+            }

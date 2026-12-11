@@ -93,6 +93,28 @@ hushdoom/
 | `npm run dev` | Start dev server and watch for changes |
 | `npm run build` | Build for production (output in `dist`) |
 | `npm run preview` | Preview production build (Vite) |
+| `npm test` | Unit and component tests (Vitest) |
+| `npm run test:e2e` | Build, then test every feature in Chromium on fake copies of the sites |
+| `npm run test:live` | Build, then check the feed selectors on the real sites |
+
+---
+
+## Testing
+
+- **Unit and component tests** (`tests/unit/`, Vitest + happy-dom) cover the snooze logic, the hostname-to-platform mapping, the content script, the schedule, stats, quote storage, backup, the popup and the settings page. Run `npm test`.
+- **Feature tests** (`e2e/features/`, Playwright) load the built extension into Chromium. Playwright answers requests to the real addresses (`https://www.youtube.com/` …) with small fake pages, so nothing goes over the network and every run is the same. Install the browser once with `npx playwright install chromium`, then run `npm run test:e2e`.
+- **Weekly live check** (`e2e/live/`) visits each real site and checks that its feed selector still finds the feed and that the feed gets hidden. Sites change their pages without warning, and this catches it before users notice. It runs every Monday on GitHub Actions (`.github/workflows/weekly-selectors.yml`), and opens or updates an issue labelled `broken-selector` when a check fails. Threads, Tumblr and Bluesky are tagged `@critical` because their class names change most often.
+
+  Each site ends up **passed**, **failed** (the page loaded but the selector matched nothing, so update `FEED_SELECTORS` in `src/constants/feeds.js`) or **skipped** (it needs a signed-in session, or it blocked the automated browser). The run summary lists the reason for every skip.
+
+  Sites whose feed is only shown to signed-in users (Tumblr, X, Instagram, Facebook, LinkedIn, GitHub, Pinterest) are skipped unless you give them a session. **Use throwaway accounts, never personal ones**:
+
+  ```bash
+  npm run test:live:login -- tumblr               # sign in in the window, then press Enter
+  gh secret set E2E_AUTH_TUMBLR < e2e/.auth/tumblr.json
+  ```
+
+  Locally, sessions in `e2e/.auth/` (git-ignored) are picked up automatically. Sessions expire; when a signed-in check fails with "has the session expired?", save a new one.
 
 ---
 
