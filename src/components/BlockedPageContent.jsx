@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { BUILT_IN_QUOTES } from "../constants/quotes";
 import { loadCustomQuotes } from "../utils/customQuotesStorage";
 import {
@@ -7,13 +7,48 @@ import {
    OPEN_OPTIONS_PAGE_MESSAGE,
 } from "../constants/constants";
 import { pickRandomQuote } from "../utils/pickRandomQuote";
-import { createElement } from "react";
 import { RiDoubleQuotesL } from "react-icons/ri";
+import { isPageDark } from "../utils/pageTheme";
+
+// CARD COLOURS FOR DARK AND LIGHT PAGES (THE DARK SET IS THE ORIGINAL DESIGN)
+const THEMES = {
+   dark: { text: "#fafafa", border: "#333", accent: "orange", link: "#2563eb", muted: "#666" },
+   light: { text: "#171717", border: "#d4d4d4", accent: "#c2410c", link: "#1d4ed8", muted: "#525252" },
+};
+
+// FOLLOW THE PAGE'S THEME: CHECK ON MOUNT, WHEN THE SYSTEM THEME CHANGES, AND WHEN THE SITE
+// SWITCHES THEME (SITES DO THIS BY CHANGING ATTRIBUTES ON <html> OR <body>)
+function usePageTheme(ref) {
+   const [theme, setTheme] = useState("dark");
+
+   useLayoutEffect(() => {
+      const update = () => {
+         if (ref.current) setTheme(isPageDark(ref.current.parentElement) ? "dark" : "light");
+      };
+      update();
+
+      const media = window.matchMedia?.("(prefers-color-scheme: dark)");
+      media?.addEventListener?.("change", update);
+
+      const observer = new MutationObserver(update);
+      observer.observe(document.documentElement, { attributes: true });
+      if (document.body) observer.observe(document.body, { attributes: true });
+
+      return () => {
+         media?.removeEventListener?.("change", update);
+         observer.disconnect();
+      };
+   }, [ref]);
+
+   return THEMES[theme];
+}
 
 
 export default function BlockedPageContent() {
 
    const [quote, setQuote] = useState(null);
+   const containerRef = useRef(null);
+   const colors = usePageTheme(containerRef);
 
    useEffect(() => {
 
@@ -46,15 +81,15 @@ export default function BlockedPageContent() {
       getCustomQuotes();
    }, [])
 
-   return createElement(
-      "div",
-      { style: { width: "100%" } },
-      quote && createElement(BlockedPageQuote, { quote }),
-      createElement(ExtensionLink)
+   return (
+      <div ref={containerRef} style={{ width: "100%" }}>
+         {quote && <BlockedPageQuote quote={quote} colors={colors} />}
+         <ExtensionLink colors={colors} />
+      </div>
    )
 }
 
-function ExtensionLink() {
+function ExtensionLink({ colors }) {
 
    // WEB PAGES CAN'T OPEN chrome-extension:// URLS, SO ASK THE SERVICE WORKER TO OPEN THE OPTIONS PAGE
    const openOptionsPage = (e) => {
@@ -67,7 +102,7 @@ function ExtensionLink() {
       <div
          style={{
             textAlign: "center",
-            color: "#666",
+            color: colors.muted,
             fontFamily: "system-ui, sans-serif",
          }}
       >
@@ -75,7 +110,7 @@ function ExtensionLink() {
             href="#"
             onClick={openOptionsPage}
             style={{
-               color: "#2563eb",
+               color: colors.link,
                textDecoration: "none",
                fontSize: "12px",
             }}
@@ -87,7 +122,7 @@ function ExtensionLink() {
    )
 }
 
-function BlockedPageQuote({ quote }) {
+function BlockedPageQuote({ quote, colors }) {
    if (!quote?.text) return null
 
    return (
@@ -100,12 +135,12 @@ function BlockedPageQuote({ quote }) {
             fontFamily: "system-ui, -apple-system, sans-serif",
             background: "inherit",
             borderRadius: "15px",
-            border: "1px solid #333",
+            border: `1px solid ${colors.border}`,
          }}
       >
          <RiDoubleQuotesL size={35}
             style={{
-               color: "orange",
+               color: colors.accent,
                marginBottom: "3px",
             }} />
          <p
@@ -113,7 +148,7 @@ function BlockedPageQuote({ quote }) {
                margin: 0,
                fontSize: "18px",
                lineHeight: 1.5,
-               color: "#fafafa",
+               color: colors.text,
                fontWeight: 500,
             }}
          >
@@ -124,7 +159,7 @@ function BlockedPageQuote({ quote }) {
                style={{
                   margin: "8px 0 0",
                   fontSize: "14px",
-                  color: "orange",
+                  color: colors.accent,
                   width: "100%",
                   textAlign: "right",
                }}
