@@ -13,6 +13,13 @@ import AddNewQuoteModal from "./components/AddNewQuoteModal";
 import SnoozeGate from "./components/SnoozeGate";
 
 import { useSitesStore } from "./zustand/sites.store";
+import {
+    ENABLED_PLATFORMS_STORAGE_KEY,
+    HIDE_SHORT_VIDEOS_STORAGE_KEY,
+    SNOOZED_PLATFORMS_STORAGE_KEY,
+    SCHEDULE_STORAGE_KEY,
+    PAUSE_BEFORE_SNOOZE_STORAGE_KEY,
+} from "./constants/constants";
 import { useQuotesStore } from "./zustand/quotes.store";
 import { useSnoozeStore } from "./zustand/snooze.store";
 import { useScheduleStore } from "./zustand/schedule.store";
@@ -48,6 +55,21 @@ export default function App() {
     useEffect(() => {
         loadCustomQuotesAndSettings();
     }, [loadCustomQuotesAndSettings]);
+
+    // STAY IN SYNC WITH CHANGES MADE ELSEWHERE (THE POPUP, THE KEYBOARD SHORTCUT, ANOTHER TAB)
+    useEffect(() => {
+        if (typeof chrome === "undefined" || !chrome.storage?.onChanged) return;
+        const reload = (changes, areaName) => {
+            if (areaName !== "local") return;
+            const keys = Object.keys(changes);
+            if (keys.some((k) => k === ENABLED_PLATFORMS_STORAGE_KEY || k === HIDE_SHORT_VIDEOS_STORAGE_KEY)) loadEnabledPlatforms();
+            if (keys.includes(SNOOZED_PLATFORMS_STORAGE_KEY)) loadSnoozedPlatforms();
+            if (keys.includes(SCHEDULE_STORAGE_KEY)) loadSchedule();
+            if (keys.includes(PAUSE_BEFORE_SNOOZE_STORAGE_KEY)) loadPauseBeforeSnooze();
+        };
+        chrome.storage.onChanged.addListener(reload);
+        return () => chrome.storage.onChanged.removeListener(reload);
+    }, [loadEnabledPlatforms, loadSnoozedPlatforms, loadSchedule, loadPauseBeforeSnooze]);
 
     // UPDATE THE TOTAL SITES ENABLED COUNT IN THE HEADER
     useEffect(() => {

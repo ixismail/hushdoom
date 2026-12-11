@@ -8,6 +8,7 @@ export const author = {
 // EXTENSION LINK ATTRIBUTE AND THE MESSAGE THAT ASKS THE SERVICE WORKER TO OPEN THE OPTIONS PAGE
 export const EXTENSION_LINK_ATTR = "data-hushdoom-extension-link"
 export const OPEN_OPTIONS_PAGE_MESSAGE = "hushdoom_open_options_page"
+export const TOGGLE_SITE_COMMAND = "toggle-current-site" // KEYBOARD SHORTCUT NAME (manifest.json "commands")
 export const GET_PAGE_INFO_MESSAGE = "hushdoom_get_page_info" // POPUP -> CONTENT SCRIPT: WHICH PLATFORM IS THIS TAB ON?
 export const EXTENSION_GITHUB_URL = "https://github.com/Ismail-047/hushdoom"
 export const EXTENSION_GITHUB_DISCUSSIONS_URL = "https://github.com/Ismail-047/hushdoom/discussions"

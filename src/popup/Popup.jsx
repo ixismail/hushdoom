@@ -10,7 +10,7 @@ import { useScheduleStore } from "../zustand/schedule.store";
 import { useSnoozeGateStore } from "../zustand/snoozeGate.store";
 
 import { PLATFORMS } from "../constants/plateforms";
-import { GET_PAGE_INFO_MESSAGE } from "../constants/constants";
+import { GET_PAGE_INFO_MESSAGE, TOGGLE_SITE_COMMAND } from "../constants/constants";
 import { SNOOZE_DURATIONS } from "../constants/snoozeDurations";
 import { formatRemainingSnooze } from "../utils/formatRemainingSnooze";
 import { isWithinSchedule } from "../utils/schedule";
@@ -38,6 +38,14 @@ export default function Popup() {
 
     const [platformId, setPlatformId] = useState(undefined); // undefined = STILL CHECKING
     const [now, setNow] = useState(() => Date.now());
+    const [shortcut, setShortcut] = useState("");
+
+    // SHOW THE CURRENT KEYBOARD SHORTCUT (USERS CAN CHANGE IT IN chrome://extensions/shortcuts)
+    useEffect(() => {
+        chrome.commands?.getAll?.().then((commands) => {
+            setShortcut(commands.find((c) => c.name === TOGGLE_SITE_COMMAND)?.shortcut || "");
+        }).catch(() => {});
+    }, []);
 
     useEffect(() => {
         loadEnabledPlatforms();
@@ -148,6 +156,19 @@ export default function Popup() {
                     )}
                 </div>
             )}
+
+            {/* KEYBOARD SHORTCUT */}
+            <div className="flex items-center justify-between text-xs text-neutral-500">
+                <span>
+                    {shortcut
+                        ? <>Shortcut: <kbd className="px-1.5 py-0.5 rounded bg-neutral-800 border border-neutral-700 text-neutral-300">{shortcut}</kbd> hides or shows this feed</>
+                        : "No keyboard shortcut set"}
+                </span>
+                <button type="button" onClick={() => { chrome.tabs.create({ url: "chrome://extensions/shortcuts" }); window.close(); }}
+                    className="text-neutral-400 hover:text-orange-400 transition-colors cursor-pointer">
+                    {shortcut ? "Change" : "Set one"}
+                </button>
+            </div>
 
         </div>
     );
