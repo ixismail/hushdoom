@@ -33,8 +33,8 @@ describe("getShortcutSettingsOpener", () => {
       expect(getShortcutSettingsOpener("firefox")).toBeNull()
    })
 
-   test("offers nothing in Safari, which has no shortcut settings", () => {
-      expect(getShortcutSettingsOpener("safari")).toBeNull()
+   test("offers nothing for a browser it doesn't know", () => {
+      expect(getShortcutSettingsOpener("opera")).toBeNull()
    })
 })
 
@@ -43,7 +43,7 @@ describe("getStoreListing", () => {
       expect(getStoreListing("chrome")).toEqual({ name: "Chrome Web Store", url: EXTENSION_CHROME_WEB_STORE_URL })
    })
 
-   test.each(["edge", "firefox", "safari"])("has no listing for %s yet", (browser) => {
+   test.each(["edge", "firefox"])("has no listing for %s yet", (browser) => {
       expect(getStoreListing(browser)).toBeNull()
    })
 })

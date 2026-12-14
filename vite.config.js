@@ -3,19 +3,18 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { crx } from '@crxjs/vite-plugin'
 import { build as esbuild } from 'esbuild'
-import path from 'node:path'
 import baseManifest from './manifest.json'
 
 // WHICH BROWSER TO BUILD FOR: `TARGET=firefox vite build`. EACH TARGET GETS ITS OWN FOLDER
-// UNDER dist/ (dist/chrome, dist/edge, dist/firefox, dist/safari).
-const TARGETS = ['chrome', 'edge', 'firefox', 'safari']
+// UNDER dist/ (dist/chrome, dist/edge, dist/firefox).
+const TARGETS = ['chrome', 'edge', 'firefox']
 const TARGET = process.env.TARGET ?? 'chrome'
 if (!TARGETS.includes(TARGET)) throw new Error(`Unknown TARGET "${TARGET}". Use one of: ${TARGETS.join(', ')}`)
 
 // FIREFOX'S PERMANENT ADD-ON ID. AMO TIES REVIEWS AND UPDATES TO IT, SO NEVER CHANGE IT ONCE PUBLISHED.
 const FIREFOX_ADDON_ID = 'hushdoom@hushdoom'
 
-// manifest.json IS WRITTEN FOR CHROME. EDGE AND SAFARI ACCEPT IT AS IT IS; FIREFOX DOESN'T
+// manifest.json IS WRITTEN FOR CHROME. EDGE ACCEPTS IT AS IT IS; FIREFOX DOESN'T
 // RUN EXTENSION SERVICE WORKERS, SO ITS BACKGROUND SCRIPT RUNS AS AN EVENT PAGE INSTEAD.
 function manifestFor(target) {
   const manifest = structuredClone(baseManifest)
@@ -31,10 +30,6 @@ function manifestFor(target) {
       },
       gecko_android: { strict_min_version: '142.0' },
     }
-  }
-  if (target === 'safari') {
-    // SAFARI 16.4 IS THE FIRST TO RUN A MODULE SERVICE WORKER
-    manifest.browser_specific_settings = { safari: { strict_min_version: '16.4' } }
   }
   return manifest
 }
@@ -62,29 +57,7 @@ function earlyHideContentScript() {
   }
 }
 
-// SAFARI ONLY: EACH CONTENT SCRIPT AS ONE PLAIN SCRIPT INSTEAD OF @crxjs's LOADER, WHICH
-// import()s MODULE CHUNKS FROM THE EXTENSION. CHROME AND FIREFOX SUPPORT THAT IN CONTENT
-// SCRIPTS; SAFARI DOESN'T DOCUMENT IT, SO DON'T RELY ON IT THERE.
-function safariClassicContentScripts() {
-  return {
-    name: 'hushdoom-safari-classic-content-scripts',
-    apply: 'build',
-    enforce: 'post',
-    async renderCrxManifest(manifest) {
-      for (const [index, script] of (manifest.content_scripts ?? []).entries()) {
-        const sources = baseManifest.content_scripts[index].js
-        script.js = await Promise.all(sources.map(async (source) => {
-          const fileName = `assets/${path.basename(source, path.extname(source))}.content.js`
-          this.emitFile({ type: 'asset', fileName, source: await bundleClassicScript(source) })
-          return fileName
-        }))
-      }
-      return manifest
-    },
-  }
-}
-
-// ONE SELF-CONTAINED, NON-MODULE SCRIPT (IIFE), FOR WHERE A CLASSIC CONTENT SCRIPT IS NEEDED
+// ONE SELF-CONTAINED, NON-MODULE SCRIPT (IIFE), FOR THE EARLY-HIDE CONTENT SCRIPT ABOVE
 async function bundleClassicScript(entryPoint) {
   const result = await esbuild({
     entryPoints: [entryPoint],
@@ -93,7 +66,7 @@ async function bundleClassicScript(entryPoint) {
     minify: true,
     jsx: 'automatic',
     define: { 'process.env.NODE_ENV': '"production"' },
-    target: ['chrome110', 'firefox140', 'safari16.4'],
+    target: ['chrome110', 'firefox140'],
     write: false,
   })
   return result.outputFiles[0].text
@@ -104,7 +77,6 @@ export default defineConfig({
     react(),
     tailwindcss(),
     crx({ manifest: manifestFor(TARGET), browser: TARGET === 'firefox' ? 'firefox' : 'chrome' }),
-    ...(TARGET === 'safari' ? [safariClassicContentScripts()] : []),
     earlyHideContentScript(), // LAST, SO IT GOES IN FRONT OF THE OTHER CONTENT SCRIPTS
   ],
   // LETS THE APP ASK WHICH BROWSER IT WAS BUILT FOR (src/constants/browser.js)
