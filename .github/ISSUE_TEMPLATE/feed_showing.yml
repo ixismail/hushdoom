@@ -1,0 +1,50 @@
+name: Feed is showing again
+description: Hushdoom is on for a site, but its feed isn't hidden.
+title: "[Feed] <site>: "
+labels: [broken-selector]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Sites change their pages often, and this is usually fixed by updating one selector. These details help us find it quickly.
+  - type: dropdown
+    id: site
+    attributes:
+      label: Site
+      options: [YouTube, Instagram, X / Twitter, Facebook, LinkedIn, Threads, GitHub, TikTok, Snapchat, Pinterest, Reddit, Tumblr, Bluesky]
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Page address
+      description: The page where the feed shows. Remove anything personal from it.
+      placeholder: https://www.youtube.com/
+    validations:
+      required: true
+  - type: dropdown
+    id: signed-in
+    attributes:
+      label: Were you signed in to the site?
+      options: ["Yes", "No"]
+    validations:
+      required: true
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser
+      options: [Chrome, Edge, Firefox, Safari, Other Chromium browser (Brave, Arc, Opera…)]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Hushdoom version
+      placeholder: e.g. 1.1.0
+    validations:
+      required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot
+      description: Optional. Please hide any personal information first.

@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Suggest a new site or feature
+    url: https://github.com/ixismail/hushdoom/discussions/categories/ideas
+    about: Post ideas in Discussions first, so others can upvote them.
+  - name: Ask a question
+    url: https://github.com/ixismail/hushdoom/discussions/categories/q-a
+    about: Questions about using or building Hushdoom.
+  - name: Report a security problem
+    url: https://github.com/ixismail/hushdoom/security/advisories/new
+    about: Report it privately. Please don't open a public issue.
