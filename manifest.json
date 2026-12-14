@@ -1,7 +1,7 @@
 {
     "manifest_version": 3,
     "name": "Hushdoom - Feeds Blocker",
-    "version": "1.0.2",
+    "version": "1.1.0",
     "description": "Silence social feeds and reclaim your focus. Hide distracting timelines on 13+ sites with custom quotes and snooze control.",
     "permissions": [
         "storage"
