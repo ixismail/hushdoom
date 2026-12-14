@@ -1,6 +1,6 @@
 import { EXTENSION_CHROME_WEB_STORE_URL } from "./constants"
 
-// WHICH BROWSER THIS BUILD IS FOR: "chrome", "edge", "firefox" OR "safari". vite.config.js SETS IT
+// WHICH BROWSER THIS BUILD IS FOR: "chrome", "edge" OR "firefox". vite.config.js SETS IT
 // FROM THE BUILD TARGET; TESTS AND `npm run dev` GET "chrome".
 export const BROWSER = import.meta.env.VITE_TARGET ?? "chrome"
 
@@ -10,7 +10,6 @@ const SHORTCUT_PAGES = {
 }
 
 // A FUNCTION THAT OPENS THE BROWSER'S KEYBOARD SHORTCUT SETTINGS, OR null WHERE THERE ARE NONE
-// (SAFARI HAS NO PAGE FOR CHANGING EXTENSION SHORTCUTS)
 export function getShortcutSettingsOpener(browser = BROWSER) {
    if (SHORTCUT_PAGES[browser]) return () => chrome.tabs.create({ url: SHORTCUT_PAGES[browser] })
    // FIREFOX DOESN'T LET EXTENSIONS OPEN about:addons; IT HAS AN API FOR THIS INSTEAD

@@ -43,7 +43,7 @@ export default function Popup() {
     const [platformId, setPlatformId] = useState(undefined); // undefined = STILL CHECKING
     const [now, setNow] = useState(() => Date.now());
     const [shortcut, setShortcut] = useState("");
-    const openShortcutSettings = getShortcutSettingsOpener(); // null IN SAFARI, WHICH HAS NO SHORTCUT SETTINGS
+    const openShortcutSettings = getShortcutSettingsOpener(); // null WHERE THE BROWSER CAN'T OPEN ITS SHORTCUT SETTINGS
 
     // SHOW THE CURRENT KEYBOARD SHORTCUT (USERS CAN CHANGE IT IN THE BROWSER'S SHORTCUT SETTINGS)
     useEffect(() => {
