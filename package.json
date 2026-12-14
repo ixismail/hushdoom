@@ -33,7 +33,7 @@
     "zustand": "^5.0.11"
   },
   "devDependencies": {
-    "@crxjs/vite-plugin": "^2.3.0",
+    "@crxjs/vite-plugin": "^3.0.0",
     "@eslint/js": "^9.39.1",
     "@playwright/test": "^1.66.0",
     "@types/react": "^19.2.5",
