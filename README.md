@@ -174,10 +174,12 @@ Once a store listing is live, add it to `STORES` in `src/constants/browser.js` s
 
 ## Contributing
 
-- **Bugs** - Open an [issue](https://github.com/Ismail-047/hushdoom/issues).
-- **New site** - Suggest or upvote in [GitHub Discussions](https://github.com/Ismail-047/hushdoom/discussions).
-- **Feature ideas** - Share or upvote in the [Ideas discussion board](https://github.com/Ismail-047/hushdoom/discussions).
-- **Code** - PRs welcome for bug fixes and small improvements. Clone the [repo](https://github.com/Ismail-047/hushdoom), run `npm install` and `npm run build:chrome`, then load the `dist/chrome` folder in Chrome via **Developer mode** → **Load unpacked**.
+- **Bugs** - Open an [issue](https://github.com/ixismail/hushdoom/issues/new/choose). If a feed is showing again on a site, pick **Feed is showing again**.
+- **New site or feature** - Suggest or upvote in the [Ideas discussion board](https://github.com/ixismail/hushdoom/discussions/categories/ideas).
+- **Security problems** - Report them privately, as [SECURITY.md](SECURITY.md) explains.
+- **Code** - Pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers setup, tests and how pull requests are reviewed. Look for issues labelled [`good first issue`](https://github.com/ixismail/hushdoom/labels/good%20first%20issue) to get started.
+
+Everyone taking part agrees to the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ---
 
