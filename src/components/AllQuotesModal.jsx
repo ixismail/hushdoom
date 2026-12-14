@@ -45,6 +45,8 @@ export default function AllQuotesModal() {
 
                {/* CLOSE MODAL BUTTON */}
                <button type="button"
+                  aria-label="Close"
+                  title="Close"
                   onClick={() => setShowAllQuotesModal(false)}
                   className="p-2 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-700 transition-colors"
                >
@@ -81,6 +83,8 @@ export default function AllQuotesModal() {
                         {/* REMOVE QUOTE BUTTON FOR CUSTOM QUOTES */}
                         {showCustomQuotesInModal && (
                            <button type="button"
+                              aria-label="Delete quote"
+                              title="Delete quote"
                               onClick={() => removeCustomQuote(q).catch((error) => alert(error.message))}
                               className="shrink-0 p-2 rounded-lg text-neutral-500 hover:text-red-400 hover:bg-neutral-700/50 transition-colors"
                            >

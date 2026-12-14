@@ -62,6 +62,8 @@ export default function AddNewQuoteModal() {
 
                {/* CLOSE MODAL BUTTON */}
                <button onClick={closeModal}
+                  aria-label="Close"
+                  title="Close"
                   type="button"
                   className="p-2 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-700 transition-colors"
                >

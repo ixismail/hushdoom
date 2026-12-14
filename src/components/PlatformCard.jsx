@@ -74,6 +74,8 @@ export default function PlatformCard({ platform }) {
                     <div className="relative">
 
                         <button type="button"
+                            aria-label={`Snooze ${platform.name}`}
+                            title={`Snooze ${platform.name}`}
                             onClick={(e) => { e.stopPropagation(); setShowSnoozeMenu((v) => !v); }}
                             className={`p-2 rounded-xl transition-colors ${isSnoozed
                                 ? "text-orange-400 hover:bg-orange-500/20"
