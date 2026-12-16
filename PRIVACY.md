@@ -1,12 +1,12 @@
 ### Privacy Policy for Hushdoom
 
-**Effective Date:** February 19, 2026
+**Effective Date:** December 16, 2026
 
-This Privacy Policy explains how the Hushdoom Chrome extension handles your information and is intended to be clear and easy to understand for users and search engines.
+This Privacy Policy explains how the Hushdoom browser extension handles your information and is intended to be clear and easy to understand for users and search engines.
 
 ## 1. Introduction
 
-Hushdoom ("we", "our", or "the extension") is committed to protecting your privacy. This Privacy Policy explains how your information is handled when you use the Hushdoom Chrome extension to hide or customize social media feeds.
+Hushdoom ("we", "our", or "the extension") is committed to protecting your privacy. This Privacy Policy explains how your information is handled when you use the Hushdoom browser extension to hide or customize social media feeds.
 
 ## 2. Data Collection and Usage
 
@@ -17,11 +17,11 @@ Hushdoom is built on a strict privacy-first architecture. **We do not collect, t
 
 ## 3. Data Storage
 
-All data required for the extension to function is stored entirely within your browser using Chrome's built-in Storage API:
+All data required for the extension to function is stored entirely within your browser using your browser's extension storage API:
 
 - **Local Storage (`chrome.storage.local`):** Your platform preferences (which sites are enabled/disabled), active snooze timers, your schedule and other settings are stored locally on your device.
 - **Time-saved counter:** Hushdoom counts, per day and per site, how many times it hid a feed, so it can show an estimate of time saved. These counts are stored only in `chrome.storage.local` on your device, are kept for 90 days, are never synced or included in exported backups, and are never sent anywhere. You can reset them from the Sites tab.
-- **Sync Storage (`chrome.storage.sync`):** If you add custom motivational quotes, they are stored using Chrome's sync storage. This means the quotes sync across the devices where you are logged into your Google account, but this data remains within the Google ecosystem and is never accessible to Hushdoom's developer.
+- **Sync Storage (`chrome.storage.sync`):** If you add custom motivational quotes, they are stored using your browser's sync storage. When browser sync is enabled, the quotes may sync across your devices through your browser account: Google in Chrome, Microsoft in Edge, or Firefox in Firefox. This data is not accessible to Hushdoom's developer.
 
 ## 4. Third-Party Access
 
@@ -35,6 +35,6 @@ We may update this Privacy Policy from time to time. Any changes will be reflect
 
 If you have any questions about this Privacy Policy or Hushdoom in general, you can reach the developer using the following:
 
-- **GitHub Issues:** `https://github.com/Ismail-047/hushdoom/issues`
+- **GitHub Issues:** `https://github.com/ixismail/hushdoom/issues`
 - **Website:** `https://themuhammadismail.com`
 - **Email:** `hi@themuhammadismail.com`
