@@ -59,32 +59,65 @@ Hushdoom is a browser extension for Chrome, Edge, Firefox and Safari that helps 
 
 ```
 hushdoom/
-├── manifest.json          # Extension manifest (v3); vite.config.js adapts it for each browser
-├── index.html             # Options page entry
+├── manifest.json  # Extension manifest
+├── index.html  # Options page entry
+├── scripts/  # Build and packaging scripts
+├── tests/  # Unit and component tests
+├── e2e/  # Browser and live-selector tests
 ├── src/
-│   ├── main.jsx           # React entry
-│   ├── App.jsx            # Options page layout & tabs
-│   ├── background.js      # Extension background script
-│   ├── components/        # React components
-│   │   ├── About.jsx      # About tab
-│   │   ├── Sites.jsx      # Platform toggles
-│   │   ├── Quotes.jsx     # Quote settings & modals
-│   │   ├── QuickSnooze.jsx # Quick snooze controls
-│   │   ├── BlockedPageContent.jsx  # Quote + open extension on blocked pages
-│   │   ├── PlatformCard.jsx
-│   │   ├── ToogleButton.jsx
-│   │   ├── SnoozeButton.jsx
-│   │   ├── Header.jsx
-│   │   ├── Navigation.jsx
-│   │   ├── Footer.jsx
-│   │   ├── AllQuotesModal.jsx
-│   │   └── AddNewQuoteModal.jsx
+│   ├── App.jsx  # Options page layout and tabs
+│   ├── background.js  # Extension background script
+│   ├── index.css  # Global styles
+│   ├── main.jsx  # Options page entry
+│   ├── components/
+│   │   ├── About.jsx  # About tab
+│   │   ├── AddNewQuoteModal.jsx  # Add custom quotes
+│   │   ├── AllQuotesModal.jsx  # Browse quotes
+│   │   ├── Backup.jsx  # Settings backup and restore
+│   │   ├── BlockedPageContent.jsx  # Blocked page content
+│   │   ├── Footer.jsx  # Options footer
+│   │   ├── Header.jsx  # Options header
+│   │   ├── Navigation.jsx  # Options navigation
+│   │   ├── PlatformCard.jsx  # Platform controls
+│   │   ├── QuickSnooze.jsx  # Quick snooze controls
+│   │   ├── Quotes.jsx  # Quote settings
+│   │   ├── Schedule.jsx  # Blocking schedule controls
+│   │   ├── Sites.jsx  # Platform toggles
+│   │   ├── SnoozeButton.jsx  # Snooze action
+│   │   ├── SnoozeGate.jsx  # Snooze confirmation
+│   │   ├── Stats.jsx  # Time saved display
+│   │   └── ToogleButton.jsx  # Toggle control
+│   ├── constants/
+│   │   ├── browser.js  # Browser-specific helpers
+│   │   ├── constants.js  # Shared constants
+│   │   ├── feeds.js  # Feed selectors
+│   │   ├── plateforms.js  # Supported platforms
+│   │   ├── quotes.js  # Built-in quotes
+│   │   ├── snoozeDurations.js  # Snooze durations
+│   │   └── tabs.js  # Options tabs
+│   ├── popup/
+│   │   ├── Popup.jsx  # Toolbar popup
+│   │   └── main.jsx  # Popup entry
 │   ├── scripts/
-│   │   └── script.js      # Content script (injected on matched sites)
-│   ├── zustand/           # State stores (sites.store, quotes.store, snooze.store, hushdoom.store)
-│   ├── constants/         # constants.js, plateforms.js, tabs.js, snoozeDurations.js, quotes.js
-│   └── utils/             # pickRandomQuote.js, formatRemainingSnooze.js
-└── package.json
+│   │   ├── earlyHide.js  # Hide feeds before paint
+│   │   └── script.js  # Content script
+│   ├── utils/
+│   │   ├── backup.js  # Backup and restore helpers
+│   │   ├── customQuotesStorage.js  # Custom quote storage
+│   │   ├── formatRemainingSnooze.js  # Format snooze time
+│   │   ├── pageTheme.js  # Page theme helper
+│   │   ├── pickRandomQuote.js  # Random quote helper
+│   │   ├── schedule.js  # Schedule helpers
+│   │   └── stats.js  # Statistics helpers
+│   └── zustand/
+│       ├── hushdoom.store.js  # General settings store
+│       ├── quotes.store.js  # Quote settings store
+│       ├── schedule.store.js  # Schedule store
+│       ├── sites.store.js  # Platform settings store
+│       ├── snooze.store.js  # Snooze store
+│       ├── snoozeGate.store.js  # Snooze gate store
+│       └── stats.store.js  # Statistics store
+└── package.json  # Dependencies and scripts
 ```
 
 ### Development scripts
