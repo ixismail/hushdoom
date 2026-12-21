@@ -1,7 +1,7 @@
 // BUILDS HUSHDOOM FOR ONE OR MORE BROWSERS, EACH INTO ITS OWN FOLDER UNDER dist/.
 //
 //   node scripts/build.mjs                    every browser
-//   node scripts/build.mjs firefox safari     just these
+//   node scripts/build.mjs edge firefox       just these
 //   node scripts/build.mjs --zip              also zip each build into packages/, ready to upload
 //
 // WITH --zip AND FIREFOX, A ZIP OF THE SOURCE CODE IS MADE TOO: addons.mozilla.org ASKS FOR IT
@@ -12,7 +12,7 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
-const ALL = ["chrome", "edge", "firefox", "safari"]
+const ALL = ["chrome", "edge", "firefox"]
 const args = process.argv.slice(2)
 const zip = args.includes("--zip")
 const targets = args.filter((a) => !a.startsWith("--"))

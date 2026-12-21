@@ -2,14 +2,14 @@
 
 **Silence the feeds. Reclaim your focus.**
 
-Hushdoom is a browser extension for Chrome, Edge, Firefox and Safari that helps you reclaim your focus by hiding the main feeds on social and entertainment sites. Choose which platforms to block, show optional motivational quotes on blocked pages, and add your own quotes, all without sending any data outside your browser.
+Hushdoom is a browser extension for Chrome, Edge and Firefox that helps you reclaim your focus by hiding the main feeds on social and entertainment sites. Choose which platforms to block, show optional motivational quotes on blocked pages, and add your own quotes, all without sending any data outside your browser.
 
 ---
 
 ## Get the extension
 
 - **[Chrome Web Store](https://chromewebstore.google.com/detail/hushdoom-feeds-blocker/mnpljnkeflkmmadgemagjlocjipefcii)** - Install Hushdoom in Chrome (or any Chromium-based browser).
-- **Edge, Firefox and Safari** - Not in their stores yet. Build it yourself and load it unpacked; see [Building for each browser](#building-for-each-browser).
+- **Edge and Firefox** - Not in their stores yet. Build it yourself and load it unpacked; see [Building for each browser](#building-for-each-browser).
 
 ---
 
@@ -92,10 +92,9 @@ hushdoom/
 | Command | Description |
 |---------|-------------|
 | `npm run dev` | Start dev server and watch for changes |
-| `npm run build` | Build for every browser (output in `dist/chrome`, `dist/edge`, `dist/firefox`, `dist/safari`) |
-| `npm run build:chrome` | Build for one browser (also `build:edge`, `build:firefox`, `build:safari`) |
+| `npm run build` | Build for every browser (output in `dist/chrome`, `dist/edge`, `dist/firefox`) |
+| `npm run build:chrome` | Build for one browser (also `build:edge`, `build:firefox`) |
 | `npm run package` | Build every browser and zip each into `packages/`, ready to upload |
-| `npm run package:safari` | Mac only: build for Safari and create its Xcode project in `safari/` |
 | `npm run lint:firefox` | Build for Firefox and run Mozilla's add-on checks (`web-ext lint`) |
 | `npm run preview` | Preview production build (Vite) |
 | `npm test` | Unit and component tests (Vitest) |
@@ -106,26 +105,19 @@ hushdoom/
 
 ### Building for each browser
 
-One codebase builds all four versions. `manifest.json` is written for Chrome, and `vite.config.js` adjusts it per browser:
+One codebase builds all three versions. `manifest.json` is written for Chrome, and `vite.config.js` adjusts it per browser:
 
 | Browser | Folder | Differences |
 |---------|--------|-------------|
 | Chrome | `dist/chrome` | None. |
 | Edge | `dist/edge` | Same as Chrome. The popup's shortcut link opens `edge://extensions/shortcuts`. |
 | Firefox (140+) | `dist/firefox` | The background script runs as an event page (Firefox doesn't run extension service workers), with the add-on ID `hushdoom@hushdoom`. **Never change that ID once the add-on is published**; Firefox ties updates and reviews to it. |
-| Safari (16.4+) | `dist/safari` | The content script is one plain script instead of module chunks. Safari has no page for changing shortcuts, so the popup hides that link. |
 
 **Try it unpacked:**
 
 - **Chrome:** `chrome://extensions` → turn on **Developer mode** → **Load unpacked** → pick `dist/chrome`.
 - **Edge:** `edge://extensions` → turn on **Developer mode** → **Load unpacked** → pick `dist/edge`.
 - **Firefox:** `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on** → pick `dist/firefox/manifest.json`. It stays until Firefox closes. Or run `npx web-ext run --source-dir dist/firefox`.
-- **Safari (Mac with Xcode):**
-  1. Run `SAFARI_BUNDLE_ID=com.yourname.Hushdoom npm run package:safari`.
-  2. Open `safari/Hushdoom/Hushdoom.xcodeproj` in Xcode and press **Run**.
-  3. In Safari, turn on **Settings → Advanced → Show features for web developers**.
-  4. Turn on **Develop → Allow Unsigned Extensions**.
-  5. Switch Hushdoom on in **Settings → Extensions**.
 
 **Publish:** run `npm run package`, then upload each zip from `packages/`:
 
@@ -135,7 +127,6 @@ One codebase builds all four versions. `manifest.json` is written for Chrome, an
   - `hushdoom-firefox-<version>.zip`.
   - `hushdoom-source-<version>.zip`, when AMO asks for source code. It's needed because the built code is bundled and minified. It holds the last commit, so commit first.
   - Reviewers can rebuild with `npm ci && npm run build:firefox`.
-- **Safari:** in Xcode, choose **Product → Archive** and upload to App Store Connect. That needs an Apple Developer account.
 
 Once a store listing is live, add it to `STORES` in `src/constants/browser.js` so the About page links to it.
 
