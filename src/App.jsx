@@ -79,7 +79,7 @@ export default function App() {
     // UPDATE THE TOTAL SITES ENABLED COUNT IN THE HEADER
     useEffect(() => {
         setTotalSitesEnabled(enabledPlatforms.length);
-    }, [enabledPlatforms]);
+    }, [enabledPlatforms, setTotalSitesEnabled]);
 
     return (
         <>

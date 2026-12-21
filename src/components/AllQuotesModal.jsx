@@ -1,4 +1,3 @@
-import { useState, useEffect } from "react";
 import { LuX, LuQuote, LuTrash2 } from "react-icons/lu";
 import { useQuotesStore } from "../zustand/quotes.store";
 
@@ -16,12 +15,7 @@ export default function AllQuotesModal() {
       setShowAllQuotesModal,
    } = useQuotesStore();
 
-   const [quotesToShow, setQuotesToShow] = useState([]);
-
-   // QUOTES TO SHOW IN THE MODAL (CUSTOM QUOTES OR BUILT-IN QUOTES)
-   useEffect(() => {
-      setQuotesToShow(showCustomQuotesInModal ? customQuotes : builtInQuotes);
-   }, [showCustomQuotesInModal, customQuotes, builtInQuotes]);
+   const quotesToShow = showCustomQuotesInModal ? customQuotes : builtInQuotes;
 
    if (!showAllQuotesModal) return null;
 
