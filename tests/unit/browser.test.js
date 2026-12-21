@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test, vi } from "vitest"
 import { BROWSER, getShortcutSettingsOpener, getStoreListing } from "../../src/constants/browser"
-import { EXTENSION_CHROME_WEB_STORE_URL } from "../../src/constants/constants"
+import { EXTENSION_CHROME_WEB_STORE_URL, EXTENSION_EDGE_ADD_ONS_URL, EXTENSION_FIREFOX_ADD_ONS_URL } from "../../src/constants/constants"
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -39,11 +39,15 @@ describe("getShortcutSettingsOpener", () => {
 })
 
 describe("getStoreListing", () => {
-   test("links Chrome to the Chrome Web Store", () => {
-      expect(getStoreListing("chrome")).toEqual({ name: "Chrome Web Store", url: EXTENSION_CHROME_WEB_STORE_URL })
+   test.each([
+      ["chrome", "Chrome Web Store", EXTENSION_CHROME_WEB_STORE_URL],
+      ["edge", "Microsoft Edge Add-ons", EXTENSION_EDGE_ADD_ONS_URL],
+      ["firefox", "Firefox Add-ons", EXTENSION_FIREFOX_ADD_ONS_URL],
+   ])("links %s to its store", (browser, name, url) => {
+      expect(getStoreListing(browser)).toEqual({ name, url })
    })
 
-   test.each(["edge", "firefox"])("has no listing for %s yet", (browser) => {
-      expect(getStoreListing(browser)).toBeNull()
+   test("has no listing for a browser it doesn't know", () => {
+      expect(getStoreListing("opera")).toBeNull()
    })
 })

@@ -8,8 +8,9 @@ Hushdoom is a browser extension for Chrome, Edge and Firefox that helps you recl
 
 ## Get the extension
 
-- **[Chrome Web Store](https://chromewebstore.google.com/detail/hushdoom-feeds-blocker/mnpljnkeflkmmadgemagjlocjipefcii)** - Install Hushdoom in Chrome (or any Chromium-based browser).
-- **Edge and Firefox** - Not in their stores yet. Build it yourself and load it unpacked; see [Building for each browser](#building-for-each-browser).
+- **[Chrome Web Store](https://chromewebstore.google.com/detail/hushdoom-feeds-blocker/mnpljnkeflkmmadgemagjlocjipefcii)** - Chrome, and other Chromium-based browsers such as Brave and Opera.
+- **[Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/ppkagoonjlhbkdfanahghmgjfabjkgki)** - Microsoft Edge.
+- **[Firefox Add-ons](https://addons.mozilla.org/firefox/addon/hushdoom-feeds-blocker/)** - Firefox 140 or later.
 
 ---
 
@@ -128,7 +129,7 @@ One codebase builds all three versions. `manifest.json` is written for Chrome, a
   - `hushdoom-source-<version>.zip`, when AMO asks for source code. It's needed because the built code is bundled and minified. It holds the last commit, so commit first.
   - Reviewers can rebuild with `npm ci && npm run build:firefox`.
 
-Once a store listing is live, add it to `STORES` in `src/constants/browser.js` so the About page links to it.
+Each browser's store link is in `STORES` in `src/constants/browser.js`, which the About page uses for its review link.
 
 ---
 
@@ -176,7 +177,7 @@ Everyone taking part agrees to the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Support the project
 
-- Leave a review on the [Chrome Web Store](https://chromewebstore.google.com/detail/hushdoom-feeds-blocker/mnpljnkeflkmmadgemagjlocjipefcii).
+- Leave a review on the [Chrome Web Store](https://chromewebstore.google.com/detail/hushdoom-feeds-blocker/mnpljnkeflkmmadgemagjlocjipefcii), [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/ppkagoonjlhbkdfanahghmgjfabjkgki) or [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/hushdoom-feeds-blocker/).
 - Tell others who might benefit.
 
 ---
