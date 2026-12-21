@@ -11,7 +11,7 @@ import Backup from "./Backup";
 
 export default function About() {
 
-    const store = getStoreListing(); // null UNTIL THIS BROWSER'S STORE LISTING IS LIVE
+    const store = getStoreListing(); // null FOR A BROWSER WITHOUT A STORE LISTING
 
     return (
         <div className="theme-animation space-y-6">
